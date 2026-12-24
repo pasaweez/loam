@@ -33,7 +33,7 @@ loam never pushes your wiki. The skills and the agent are told to refuse secrets
 
 ## Status
 
-Version 0.1.0, early. What it does not do yet, and how it was tested, is in [docs/design/loam.md](docs/design/loam.md).
+Version 0.2.0, early. What it does not do yet, and how it was tested, is in [docs/design/loam.md](docs/design/loam.md).
 
 ## Credits
 

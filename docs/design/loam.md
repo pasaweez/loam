@@ -1,6 +1,6 @@
 # loam design
 
-Version 0.1.0, 2026-12-24. loam is the public version of one person's private wiki setup. The private notes, persona, and paths are not here.
+Version 0.2.0, 2026-12-24. loam is the public version of one person's private wiki setup. The private notes, persona, and paths are not here.
 
 ## Decisions
 
