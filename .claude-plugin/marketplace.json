@@ -1,0 +1,14 @@
+{
+  "name": "loam",
+  "owner": { "name": "pasaweez", "url": "https://github.com/pasaweez" },
+  "description": "An LLM wiki for Claude Code.",
+  "plugins": [
+    {
+      "name": "loam",
+      "source": "./",
+      "description": "Your sessions compile notes into a linked markdown knowledge base.",
+      "category": "productivity",
+      "keywords": ["wiki", "knowledge-base", "memory", "notes"]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "loam",
+  "version": "0.1.0",
+  "description": "An LLM wiki for Claude Code. Your sessions compile notes into a linked markdown knowledge base.",
+  "author": { "name": "pasaweez", "url": "https://github.com/pasaweez" },
+  "repository": "https://github.com/pasaweez/loam",
+  "license": "MIT",
+  "userConfig": {
+    "wiki_dir": {
+      "type": "directory",
+      "title": "Wiki folder",
+      "description": "The folder that holds your wiki. /loam:setup creates CLAUDE.md and wiki/ inside it.",
+      "default": "~/loam-wiki"
+    }
+  }
+}
