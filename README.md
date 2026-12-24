@@ -8,7 +8,7 @@ You work. At the end of a session, you run `/loam:wrap-up`, and Claude files wha
 |---|---|
 | `/loam:setup` | Creates the wiki folder, its rules file, and the first index and log. It never overwrites a file. |
 | `/loam:wrap-up` | Saves this session's decisions, lessons, terms, sources, and project facts. |
-| `/loam:watch-later <url>` | Adds a link to a queue, with a short preview of what you may get from it. |
+| `/loam:watch-later <url>` | Adds a link to a queue in the wiki, or as a note in a folder you pick, with a short preview of what you may get from it. |
 | `loam:librarian` | The agent that finds and files pages. Ask it from any project. |
 
 ## Install
@@ -26,6 +26,7 @@ You need `git`. For YouTube and Instagram links, `/loam:watch-later` also needs 
 
 - The rules are in `CLAUDE.md` in your wiki folder: folders, page format, and how to find and save. Edit them. The agent follows your copy.
 - To use your own wiki agent, name it in `~/.claude/CLAUDE.md`. The skills call it in place of `loam:librarian`.
+- To get one note for each watch-later link in another folder, such as an Obsidian vault, name the folder in `~/.claude/CLAUDE.md`. Example: "Watch-later notes go in `~/Notes/Watch Later/`."
 
 ## Privacy
 
@@ -33,7 +34,7 @@ loam never pushes your wiki. The skills and the agent are told to refuse secrets
 
 ## Status
 
-Version 0.2.0, early. What it does not do yet, and how it was tested, is in [docs/design/loam.md](docs/design/loam.md).
+Version 0.3.0, early. What it does not do yet, and how it was tested, is in [docs/design/loam.md](docs/design/loam.md).
 
 ## Credits
 
