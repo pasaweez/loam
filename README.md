@@ -1,2 +1,45 @@
 # loam
+
 An LLM wiki for Claude Code. Your sessions compile notes into a linked markdown knowledge base.
+
+You work. At the end of a session, you run `/loam:wrap-up`, and Claude files what you decided and learned into a wiki of short, linked pages, each with its sources. Later, any session in any project can ask the wiki what you already know. The wiki is plain markdown in a git repo that you own.
+
+| Part | What it does |
+|---|---|
+| `/loam:setup` | Creates the wiki folder, its rules file, and the first index and log. It never overwrites a file. |
+| `/loam:wrap-up` | Saves this session's decisions, lessons, terms, sources, and project facts. |
+| `/loam:watch-later <url>` | Adds a link to a queue, with a short preview of what you may get from it. |
+| `loam:librarian` | The agent that finds and files pages. Ask it from any project. |
+
+## Install
+
+```text
+/plugin marketplace add pasaweez/loam
+/plugin install loam@loam
+```
+
+Claude Code asks for your wiki folder. The default is `~/loam-wiki`. You can change it later in `/config` (Claude Code 2.1.269 or later). Then start a new session and run `/loam:setup`.
+
+You need `git`. For YouTube and Instagram links, `/loam:watch-later` also needs [`uv`](https://docs.astral.sh/uv/), which runs `yt-dlp`.
+
+## Make it yours
+
+- The rules are in `CLAUDE.md` in your wiki folder: folders, page format, and how to find and save. Edit them. The agent follows your copy.
+- To use your own wiki agent, name it in `~/.claude/CLAUDE.md`. The skills call it in place of `loam:librarian`.
+
+## Privacy
+
+loam never pushes your wiki. The skills and the agent are told to refuse secrets and the personal data of private people. That is an instruction to a model, not a filter, so read what it saves.
+
+## Status
+
+Version 0.1.0, early. What it does not do yet, and how it was tested, is in [docs/design/loam.md](docs/design/loam.md).
+
+## Credits
+
+- The idea of raw sources, a wiki that the model writes, and a rules file comes from [Andrej Karpathy's LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
+- The page fields are a small subset of the [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format) v0.3.
+
+## License
+
+MIT

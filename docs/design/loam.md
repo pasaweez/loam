@@ -1,0 +1,49 @@
+# loam design
+
+Version 0.1.0, 2026-12-24. loam is the public version of one person's private wiki setup. The private notes, persona, and paths are not here.
+
+## Decisions
+
+| Topic | Decision | Why |
+|---|---|---|
+| Shape | A Claude Code plugin with its own repo and marketplace | One install gives the skills and the agent. |
+| Where the wiki is | `userConfig` option `wiki_dir` in `plugin.json` | Claude Code asks for it and puts it into the skills and the agent. loam needs no config file of its own. |
+| Where the rules are | `CLAUDE.md` in the wiki folder, copied once by `/loam:setup` | The user can change them, and a plugin update does not overwrite them. |
+| Who writes | One agent, `loam:librarian`. The skills never write pages. | A session in any project can save, with one set of rules. |
+| Another agent | The skills use the agent that the user's `CLAUDE.md` names, if there is one | People with a wiki agent keep it. |
+| `/loam:setup` | Only the user can start it | It creates files and a git repo. |
+| Wiki inside another repo | Setup asks before it commits | A push of the outer repo could publish private notes. |
+
+## Prior art
+
+Looked at on 2026-12-24: the file list and the README of each repo, not all the code.
+
+| Project | How it sets up the wiki |
+|---|---|
+| [SamurAIGPT/llm-wiki-agent](https://github.com/SamurAIGPT/llm-wiki-agent) | You clone the repo, and the wiki is inside it. The rules are in `CLAUDE.md`. |
+| [iBlinkQ/project-cairn](https://github.com/iBlinkQ/project-cairn) | One skill. You ask the agent to set up each project. It writes `.cairn/config.yaml`. |
+| [barakgut/llm-wiki](https://github.com/barakgut/llm-wiki) | A plugin. `/wiki-init` makes a wiki in the current folder, or in the path you give. |
+| [zby/commonplace](https://github.com/zby/commonplace) | A Python tool. `commonplace-init --root .` adds it to a project. |
+
+Shared: a setup step, and a rules file that the user can edit. Different in loam: one wiki for all projects, with its path set at install.
+
+## Tests, 2026-12-24
+
+Fresh `claude -p` sessions on Sonnet, on small test wikis.
+
+| Test | Result |
+|---|---|
+| `/loam:setup`, folder inside a repo that ignores it | Made 7 files. Did not commit. A reviewer agent then found that a repo that does not ignore the folder would get the notes. Setup now asks first. |
+| `/loam:setup` again, with a `~` path inside another repo | Used the right folder, made the files, did not commit, and asked where to commit |
+| `/loam:setup`, folder with its own `CLAUDE.md` | Kept that file, made a repo, committed only the new files, and offered to add the rules |
+| `/loam:watch-later` with one YouTube link | One entry, one commit, index and log updated |
+| "We are done, save what was learned." with the details in the prompt | Saved one page. Claude called the librarian without loading the `wrap-up` skill, and did not open the page to check it. |
+| `/loam:wrap-up` with one lesson and one typo fix | Saved the lesson, skipped the typo, opened the page to check it, one commit |
+
+Limits: the test user's own `CLAUDE.md` was loaded, and the prompts named `loam:librarian`. Nobody has tested it on a computer with no other setup. Substack, Instagram, and article links were not tested in this version.
+
+## Not in this version
+
+- A check script for broken links and missing fields. The librarian checks the pages it touched.
+- A session-start hook that shows a project's wiki page.
+- A way to import old notes in bulk.
