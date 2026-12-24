@@ -1,6 +1,6 @@
 # loam design
 
-Version 0.2.0, 2026-12-24. loam is the public version of one person's private wiki setup. The private notes, persona, and paths are not here.
+Version 0.3.0, 2026-12-24. loam is the public version of one person's private wiki setup. The private notes, persona, and paths are not here.
 
 ## Decisions
 
@@ -11,6 +11,7 @@ Version 0.2.0, 2026-12-24. loam is the public version of one person's private wi
 | Where the rules are | `CLAUDE.md` in the wiki folder, copied once by `/loam:setup` | The user can change them, and a plugin update does not overwrite them. |
 | Who writes | One agent, `loam:librarian`. The skills never write pages. | A session in any project can save, with one set of rules. |
 | Another agent | The skills use the agent that the user's `CLAUDE.md` names, if there is one | People with a wiki agent keep it. |
+| Watch-later notes | One queue page in the wiki. If the user's `CLAUDE.md` names a folder, one note for each link goes there. | Some people do not open the wiki to pick a video. A line in `CLAUDE.md` needs no new option. |
 | `/loam:setup` | Only the user can start it | It creates files and a git repo. |
 | Wiki inside another repo | Setup asks before it commits | A push of the outer repo could publish private notes. |
 
@@ -37,6 +38,7 @@ Fresh `claude -p` sessions on Sonnet, on small test wikis.
 | `/loam:setup` again, with a `~` path inside another repo | Used the right folder, made the files, did not commit, and asked where to commit |
 | `/loam:setup`, folder with its own `CLAUDE.md` | Kept that file, made a repo, committed only the new files, and offered to add the rules |
 | `/loam:watch-later` with one YouTube link | One entry, one commit, index and log updated |
+| `/loam:watch-later` with a notes folder in a test vault, one new link and one link that already had a note | One new note with the vault's layout, one link skipped, one commit, nothing in the wiki. The new video had only captions from the uploader, so the skill now tries those too. |
 | "We are done, save what was learned." with the details in the prompt | Saved one page. Claude called the librarian without loading the `wrap-up` skill, and did not open the page to check it. |
 | `/loam:wrap-up` with one lesson and one typo fix | Saved the lesson, skipped the typo, opened the page to check it, one commit |
 
