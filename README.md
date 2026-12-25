@@ -7,7 +7,7 @@ You work. At the end of a session, you run `/loam:wrap-up`, and Claude files wha
 | Part | What it does |
 |---|---|
 | `/loam:setup` | Creates the wiki folder, its rules file, and the first index and log. It never overwrites a file. |
-| `/loam:wrap-up` | Saves this session's decisions, lessons, terms, sources, and project facts. |
+| `/loam:wrap-up` | Reads the whole transcript of this session, also what a compaction removed, and saves its decisions, lessons, terms, sources, and project facts. |
 | `/loam:watch-later <url>` | Adds a link to a queue in the wiki, or as a note in a folder you pick, with a short preview of what you may get from it. |
 | `loam:librarian` | The agent that finds and files pages. Ask it from any project. |
 
@@ -20,7 +20,7 @@ You work. At the end of a session, you run `/loam:wrap-up`, and Claude files wha
 
 Claude Code asks for your wiki folder. The default is `~/loam-wiki`. You can change it later in `/config` (Claude Code 2.1.269 or later). Then start a new session and run `/loam:setup`.
 
-You need `git`. For YouTube and Instagram links, `/loam:watch-later` also needs [`uv`](https://docs.astral.sh/uv/), which runs `yt-dlp`.
+You need `git`. `/loam:wrap-up` needs `python3`. For YouTube and Instagram links, `/loam:watch-later` also needs [`uv`](https://docs.astral.sh/uv/), which runs `yt-dlp`.
 
 ## Make it yours
 
@@ -32,9 +32,11 @@ You need `git`. For YouTube and Instagram links, `/loam:watch-later` also needs 
 
 loam never pushes your wiki. The skills and the agent are told to refuse secrets and the personal data of private people. That is an instruction to a model, not a filter, so read what it saves.
 
+`/loam:wrap-up` writes the conversation to a temporary folder that only you can read, and Claude deletes it at the end. A script replaces common kinds of keys and tokens in that text with `[secret]`. It does not find every secret.
+
 ## Status
 
-Version 0.3.0, early. What it does not do yet, and how it was tested, is in [docs/design/loam.md](docs/design/loam.md).
+Version 0.4.0, early. What it does not do yet, and how it was tested, is in [docs/design/loam.md](docs/design/loam.md).
 
 ## Credits
 
