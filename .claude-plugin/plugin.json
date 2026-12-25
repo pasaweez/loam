@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "loam",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "An LLM wiki for Claude Code. Your sessions compile notes into a linked markdown knowledge base.",
   "author": { "name": "pasaweez", "url": "https://github.com/pasaweez" },
   "repository": "https://github.com/pasaweez/loam",

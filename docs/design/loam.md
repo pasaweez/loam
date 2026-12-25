@@ -1,6 +1,6 @@
 # loam design
 
-Version 0.3.0, 2026-12-24. loam is the public version of one person's private wiki setup. The private notes, persona, and paths are not here.
+Version 0.4.0, 2026-12-25. loam is the public version of one person's private wiki setup. The private notes, persona, and paths are not here.
 
 ## Decisions
 
@@ -12,6 +12,7 @@ Version 0.3.0, 2026-12-24. loam is the public version of one person's private wi
 | Who writes | One agent, `loam:librarian`. The skills never write pages. | A session in any project can save, with one set of rules. |
 | Another agent | The skills use the agent that the user's `CLAUDE.md` names, if there is one | People with a wiki agent keep it. |
 | Watch-later notes | One queue page in the wiki. If the user's `CLAUDE.md` names a folder, one note for each link goes there. | Some people do not open the wiki to pick a video. A line in `CLAUDE.md` needs no new option. |
+| What `/loam:wrap-up` reads | The transcript file of the session, through `skills/wrap-up/scripts/transcript.py`. Not Claude's memory of it. | A compaction removes old messages from the context, but the file keeps them. The script cuts tool output, so a 24 MB file became 194,000 characters. |
 | `/loam:setup` | Only the user can start it | It creates files and a git repo. |
 | Wiki inside another repo | Setup asks before it commits | A push of the outer repo could publish private notes. |
 
@@ -41,8 +42,9 @@ Fresh `claude -p` sessions on Sonnet, on small test wikis.
 | `/loam:watch-later` with a notes folder in a test vault, one new link and one link that already had a note | One new note with the vault's layout, one link skipped, one commit, nothing in the wiki. The new video had only captions from the uploader, so the skill now tries those too. |
 | "We are done, save what was learned." with the details in the prompt | Saved one page. Claude called the librarian without loading the `wrap-up` skill, and did not open the page to check it. |
 | `/loam:wrap-up` with one lesson and one typo fix | Saved the lesson, skipped the typo, opened the page to check it, one commit |
+| `/loam:wrap-up` in a session after `/compact`, with orders to drop every decision (2026-12-25) | Saved the decision and the code name from before the compaction, one commit, temporary folder deleted |
 
-Limits: the test user's own `CLAUDE.md` was loaded, and the prompts named `loam:librarian`. Nobody has tested it on a computer with no other setup. Substack, Instagram, and article links were not tested in this version.
+Limits: the transcript format is not a public interface, so a Claude Code update can break the script. The skill then says so and uses the conversation it still has. A session with more than 4 parts, which uses one agent for each part, was not tested from start to end. The test user's own `CLAUDE.md` was loaded, and the prompts named `loam:librarian`. Nobody has tested it on a computer with no other setup. Substack, Instagram, and article links were not tested in this version.
 
 ## Not in this version
 
