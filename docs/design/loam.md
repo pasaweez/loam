@@ -46,6 +46,29 @@ Fresh `claude -p` sessions on Sonnet, on small test wikis.
 
 Limits: the transcript format is not a public interface, so a Claude Code update can break the script. The skill then says so and uses the conversation it still has. A session with more than 4 parts, which uses one agent for each part, was not tested from start to end. The test user's own `CLAUDE.md` was loaded, and the prompts named `loam:librarian`. Nobody has tested it on a computer with no other setup. Substack, Instagram, and article links were not tested in this version.
 
+## Search script, 2026-12-29
+
+`scripts/find.py` builds a SQLite full-text index in memory, so there is no index file to keep. It took 0.1 seconds on about 1,100 files. The test: a copy of one real wiki's `knowledge/` folder, new Sonnet sessions, the same loam rules with and without the script, one run each.
+
+| | Index, then search | `find.py` |
+|---|---|---|
+| 24 questions in Thai on English pages: right answers | 22, and 2 partly right | 23, and 1 partly right |
+| Median tokens for a question | 70,115 | 33,155 |
+| 10 saves: went to the page that the fact was written for | 6 | 5 |
+| Median tokens for a save | 86,782 | 65,845 |
+
+So it makes finding cheaper, not more right. It does not make saves land better. A model wrote the questions and the facts. In an earlier run of the first column, 24 of 24 were right with 70,150 tokens.
+
+## Not built: rules learned from old sessions
+
+The idea, from `headroom learn`: read old sessions and write rules into `CLAUDE.md`. Checked on one user's sessions of 8 days:
+
+- In 160 owner messages, a model found 2 cases where known things were missed.
+- In 78 messages where the owner points back or corrects, a stronger model marked 7, and found 6 of 6 planted ones. The same kind of miss that came twice was "did not search first". One fixed rule covers that, so it is now in the line that `setup` offers.
+- The turns right after an error were 3% of the wiki agent's tokens. That is about the most that learning from errors could save.
+
+Build it when the same miss comes back in 2 or more sessions and a fixed rule cannot cover it.
+
 ## Not in this version
 
 - A check script for broken links and missing fields. The librarian checks the pages it touched.

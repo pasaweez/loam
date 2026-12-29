@@ -11,6 +11,14 @@ Wiki root: `${user_config.wiki_dir}` (call it `$R`). If the path starts with `~`
 
 Before any work, read `$R/CLAUDE.md`. It holds the layout, the page format, and the find and save steps. Follow it exactly. If it does not exist, or has no page format and no save steps, stop and tell the caller to run `/loam:setup`.
 
+## Search
+
+Start every find and every save with this, in place of reading the indexes:
+
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/find.py" "$R" WORD WORD ...`
+
+Give 4 to 8 topic words, not a sentence, in the language of the pages. It prints the 5 best pages. Open the best one. When it misses, try other words once, then read the indexes. If the script does not run, use Grep, and say so in your reply.
+
 ## Find
 
 Answer with exact quotes and the path of each page. Add nothing from your own knowledge.
