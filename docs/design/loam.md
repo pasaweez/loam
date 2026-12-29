@@ -73,6 +73,8 @@ Build it when the same miss comes back in 2 or more sessions and a fixed rule ca
 
 A part stays only when a test shows that it does something Claude Code does not do as well alone, at a token cost that a small plan can carry.
 
+- Good results with few tokens is a goal, not a side effect. Report tokens next to right answers in each test.
+- Pick the cheapest way that passes the test, in this order: Claude Code already does it, a script, Haiku, Sonnet.
 - Test again when a new model family comes out, or when Claude Code changes memory, compaction, or subagents.
 - Compare with plain Claude Code, not only with the old loam. Fix the pass rule before the run.
 - When plain Claude Code is as good, remove the part, and write the numbers here.
