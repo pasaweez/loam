@@ -10,7 +10,7 @@ You work. At the end of a session, you run `/loam:wrap-up`, and Claude files wha
 | `/loam:wrap-up` | Reads the whole transcript of this session, also what a compaction removed, and saves its decisions, lessons, terms, sources, and project facts. |
 | `/loam:watch-later <url>` | Adds a link to a queue in the wiki, or as a note in a folder you pick, with a short preview of what you may get from it. |
 | `/loam:improve` | When the wiki missed a page or saved to the wrong place: changes your rules and tests the change. If that does not help, it drafts an issue for the loam developers. |
-| `loam:librarian` | The agent that finds and files pages. Ask it from any project. |
+| `loam:librarian` | The agent that finds and files pages. Ask it from any project. It needs `python3` for its fast search, and works without it. |
 
 ## Install
 
@@ -28,6 +28,12 @@ You need `git`. `/loam:wrap-up` needs `python3`. For YouTube and Instagram links
 - The rules are in `CLAUDE.md` in your wiki folder: folders, page format, and how to find and save. Edit them, or run `/loam:improve` after a mistake. The agent follows your copy.
 - To use your own wiki agent, name it in `~/.claude/CLAUDE.md`. The skills call it in place of `loam:librarian`.
 - To get one note for each watch-later link in another folder, such as an Obsidian vault, name the folder in `~/.claude/CLAUDE.md`. Example: "Watch-later notes go in `~/Notes/Watch Later/`."
+
+## Small on purpose
+
+loam should hold only what Claude Code does not do well by itself. When a new model or a large Claude Code change comes out, each part is tested again, and a part that no longer helps is removed. The tests and the parts that were not built are in [docs/design/loam.md](docs/design/loam.md).
+
+It should also work on a small plan, so few tokens is a goal. When a script is enough, a script does the work, such as the page search. Claude is told to use Haiku for a find. A save runs on Sonnet.
 
 ## Privacy
 
