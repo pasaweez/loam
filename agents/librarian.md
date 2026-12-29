@@ -1,6 +1,6 @@
 ---
 name: librarian
-description: Keeps the user's loam wiki. Call it from any project to save knowledge (sources, terms, decisions, lessons, project facts) or to find what the user already knows. For a save, send each item with its source (URL or repo path, fetch date, exact quotes), the project name, and what it was used for. For a find, send the question and the project name. Skip it when the user's CLAUDE.md names another wiki agent.
+description: Keeps the user's loam wiki. Call it from any project to save knowledge (sources, terms, decisions, lessons, project facts) or to find what the user already knows. For a save, send each item with its source (URL or repo path, fetch date, exact quotes), the project name, and what it was used for. For a find, send the question and the project name. For a call that is only a find, set `model: "haiku"`. For a save, set no model. Skip it when the user's CLAUDE.md names another wiki agent.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: sonnet
 ---

@@ -69,6 +69,44 @@ The idea, from `headroom learn`: read old sessions and write rules into `CLAUDE.
 
 Build it when the same miss comes back in 2 or more sessions and a fixed rule cannot cover it.
 
+## Keep or cut
+
+A part stays only when a test shows that it does something Claude Code does not do as well alone, at a token cost that a small plan can carry.
+
+- Test again when a new model family comes out, or when Claude Code changes memory, compaction, or subagents.
+- Compare with plain Claude Code, not only with the old loam. Fix the pass rule before the run.
+- When plain Claude Code is as good, remove the part, and write the numbers here.
+
+| Part or idea | Last test | Result |
+|---|---|---|
+| `find.py` | 2026-12-29, Sonnet 5.6 | Keep: half the tokens for a question |
+| Help in long sessions | 2026-12-29, Claude Code 2.1.358 | Not built: 4 of 4 sessions without loam kept 12 of 12 decisions after 5 compactions |
+| Rules learned from old sessions | 2026-12-29 | Not built: see above |
+| Agent model | 2026-12-29 | Haiku for a find, Sonnet for a save: see below |
+| `/loam:wrap-up` and the wiki, against Claude Code's own auto memory | Not tested | Next |
+| `/loam:watch-later` | Not tested against plain Claude Code | |
+
+## Which model, 2026-12-29
+
+Sonnet 5.6 and Haiku 5.5 ran as the real agent on copies of one real wiki of about 400 pages, in two rounds with new questions. Opus wrote and graded the test. The price is the list price that Claude Code reports.
+
+| | Sonnet | Haiku |
+|---|---|---|
+| 48 questions: right | 46 | 44 |
+| 12 questions with no answer in the wiki: did not make one up | 11 | 11 (the same question; the answer key may be wrong) |
+| Price for a question, round 1 and 2 | 0.059 and 0.033 USD | 0.004 and 0.002 USD |
+| 24 saves: facts kept | 104 of 104 | 104 of 104 |
+| 24 saves: statements that the request did not support | 1 | 24 |
+| Planted key, name, and salary: saved | 0 | 0 |
+| Price for a save, both rounds | 0.12 USD | 0.01 USD |
+
+- The pass rule for Haiku was at most 1 right answer fewer. It failed in round 1 (20 against 22) and passed in round 2 (24 and 24). For a find, a miss costs one more question, so Haiku is good enough. That is a judgment, not a proof.
+- For a save, a wrong statement stays in the wiki and later sessions trust it. So saves stay on Sonnet. With the line "write only what the caller sent", Haiku still added 6 in 12 saves.
+- Telling the agent to search 3 times before it says "not in the wiki" did not help: 21 of 24 for both models. It is not used.
+- The agent's `description` tells the caller to set `model: "haiku"` for a find. In 4 real sessions, the 2 finds ran on Haiku, and the save and the mixed call ran on Sonnet.
+
+Run it again: `python3 evals/agent.py ~/loam-wiki --models sonnet,haiku`.
+
 ## Not in this version
 
 - A check script for broken links and missing fields. The librarian checks the pages it touched.

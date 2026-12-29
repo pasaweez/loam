@@ -28,6 +28,12 @@ You need `git`. `/loam:wrap-up` needs `python3`. For YouTube and Instagram links
 - To use your own wiki agent, name it in `~/.claude/CLAUDE.md`. The skills call it in place of `loam:librarian`.
 - To get one note for each watch-later link in another folder, such as an Obsidian vault, name the folder in `~/.claude/CLAUDE.md`. Example: "Watch-later notes go in `~/Notes/Watch Later/`."
 
+## Small on purpose
+
+loam should hold only what Claude Code does not do well by itself. When a new model or a large Claude Code change comes out, each part is tested again, and a part that no longer helps is removed. The tests and the parts that were not built are in [docs/design/loam.md](docs/design/loam.md).
+
+It should also work on a small plan. The agent finds pages with Haiku and saves with Sonnet.
+
 ## Privacy
 
 loam never pushes your wiki. The skills and the agent are told to refuse secrets and the personal data of private people. That is an instruction to a model, not a filter, so read what it saves.
