@@ -40,7 +40,7 @@ status: draft        # draft, stable, or deprecated
 
 ## Find
 
-1. Read `wiki/index.md`, then the folder index. Then search `wiki/`.
+1. Search `wiki/` first. Read `wiki/index.md` and the folder index only when the search misses.
 2. When two pages conflict, prefer one that is not deprecated, then one whose `verified` still counts, then the newer one.
 3. Say which pages the answer came from. If the wiki has no answer, say so.
 

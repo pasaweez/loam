@@ -18,6 +18,6 @@ Wiki root: `${user_config.wiki_dir}`. If the path starts with `~`, use the full 
    - The root is its own repo: commit only the files you added.
    - No repo: run `git init` there, then commit only the files you added.
    - The root is inside another repo: do not commit. A push of that repo would publish the notes. Show its path and remotes, and ask the user: a separate repo here, or commit in the outer one.
-4. Offer to add this line to `~/.claude/CLAUDE.md`, and add it only after the user says yes: "Save sources, terms, decisions, and lessons with the `loam:librarian` agent. To find what I already know, ask it."
+4. Offer to add this line to `~/.claude/CLAUDE.md`, and add it only after the user says yes: "Save sources, terms, decisions, and lessons with the `loam:librarian` agent. Before you answer about earlier work, or make something new (page, prompt, plan), ask it what I already know."
 
 Reply with the files you added, the files you kept, and the commit hash or the open question. Then say: `/loam:wrap-up` saves a session, and `/loam:watch-later <url>` queues a link.

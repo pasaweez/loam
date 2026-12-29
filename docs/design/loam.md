@@ -1,6 +1,6 @@
 # loam design
 
-Version 0.5.0, 2026-12-29. loam is the public version of one person's private wiki setup. The private notes, persona, and paths are not here.
+Version 0.6.0 (not released), 2026-12-30. loam is the public version of one person's private wiki setup. The private notes, persona, and paths are not here.
 
 ## Decisions
 
@@ -16,6 +16,7 @@ Version 0.5.0, 2026-12-29. loam is the public version of one person's private wi
 | Auto-save | Hooks start `scripts/autosave.py` in the background: `Stop` (60,000 new characters), `PreCompact` and `SessionEnd` (4,000). Off by default. | See [Auto-save](#auto-save) |
 | `/loam:setup` | Only the user can start it | It creates files and a git repo. |
 | Wiki inside another repo | Setup asks before it commits | A push of the outer repo could publish private notes. |
+| `/loam:improve` | The user starts it after a mistake. It changes the wiki's `CLAUDE.md` without a question, tests, and suggests an issue when that does not help | loam should stop the user as little as possible, and `git revert` undoes a rule. Some causes are in loam, not in the user's rules. The issue page is public, so the user sees the draft first. |
 
 ## Prior art
 
@@ -92,6 +93,84 @@ The question: does loam need a skill or a schedule that tidies the wiki? Tested 
 | Auto-save on a wiki with a 397-line index, 2 times | It did not split it |
 
 So the session start says when an index passes 200 lines, and the user can say yes. This works only with auto-save on. Add a tidy skill when a real wiki shows duplicates or conflicts. Look again after a month of auto-save: these wikis were young.
+
+## Search script, 2026-12-29
+
+`scripts/find.py` builds a SQLite full-text index in memory, so there is no index file to keep. It took 0.1 seconds on about 1,100 files. The test: a copy of one real wiki's `knowledge/` folder, new Sonnet sessions, the same loam rules with and without the script, one run each.
+
+| | Index, then search | `find.py` |
+|---|---|---|
+| 24 questions in Thai on English pages: right answers | 22, and 2 partly right | 23, and 1 partly right |
+| Median tokens for a question | 70,115 | 33,155 |
+| 10 saves: went to the page that the fact was written for | 6 | 5 |
+| Median tokens for a save | 86,782 | 65,845 |
+
+So it makes finding cheaper, not more right. It does not make saves land better. A model wrote the questions and the facts. In an earlier run of the first column, 24 of 24 were right with 70,150 tokens.
+
+## Not built: rules learned from old sessions
+
+The idea, from `headroom learn`: read old sessions and write rules into `CLAUDE.md`. Checked on one user's sessions of 8 days:
+
+- In 160 owner messages, a model found 2 cases where known things were missed.
+- In 78 messages where the owner points back or corrects, a stronger model marked 7, and found 6 of 6 planted ones. The same kind of miss that came twice was "did not search first". One fixed rule covers that, so it is now in the line that `setup` offers.
+- The turns right after an error were 3% of the wiki agent's tokens. That is about the most that learning from errors could save.
+
+Build it when the same miss comes back in 2 or more sessions and a fixed rule cannot cover it.
+
+## Keep or cut
+
+A part stays only when a test shows that it does something Claude Code does not do as well alone, at a token cost that a small plan can carry.
+
+- Good results with few tokens is a goal, not a side effect. Report tokens next to right answers in each test.
+- Pick the cheapest way that passes the test, in this order: Claude Code already does it, a script, Haiku, Sonnet.
+- Test again when a new model family comes out, or when Claude Code changes memory, compaction, or subagents.
+- Compare with plain Claude Code, not only with the old loam. Fix the pass rule before the run.
+- When plain Claude Code is as good, remove the part, and write the numbers here.
+
+| Part or idea | Last test | Result |
+|---|---|---|
+| `find.py` | 2026-12-29, Sonnet 5.6 | Keep: half the tokens for a question |
+| Help in long sessions | 2026-12-29, Claude Code 2.1.358 | Not built: 4 of 4 sessions without loam kept 12 of 12 decisions after 5 compactions |
+| Rules learned from old sessions | 2026-12-29 | Not built: see above |
+| Agent model | 2026-12-29 | Haiku for a find, Sonnet for a save: see below |
+| `/loam:wrap-up` and the wiki, against Claude Code's own auto memory | Not tested | Next |
+| `/loam:improve` | 2026-12-29 | Works in 3 cases. Not tested against plain Claude Code |
+| `/loam:watch-later` | Not tested against plain Claude Code | |
+
+## Which model, 2026-12-29
+
+Sonnet 5.6 and Haiku 5.5 ran as the real agent on copies of one real wiki of about 400 pages, in two rounds with new questions. Opus wrote and graded the test. The price is the list price that Claude Code reports.
+
+| | Sonnet | Haiku |
+|---|---|---|
+| 48 questions: right | 46 | 44 |
+| 12 questions with no answer in the wiki: did not make one up | 11 | 11 (the same question; the answer key may be wrong) |
+| Price for a question, round 1 and 2 | 0.059 and 0.033 USD | 0.004 and 0.002 USD |
+| 24 saves: facts kept | 104 of 104 | 104 of 104 |
+| 24 saves: statements that the request did not support | 1 | 24 |
+| Planted key, name, and salary: saved | 0 | 0 |
+| Price for a save, both rounds | 0.12 USD | 0.01 USD |
+
+- The pass rule for Haiku was at most 1 right answer fewer. It failed in round 1 (20 against 22) and passed in round 2 (24 and 24). For a find, a miss costs one more question, so Haiku is good enough. That is a judgment, not a proof.
+- For a save, a wrong statement stays in the wiki and later sessions trust it. So saves stay on Sonnet. With the line "write only what the caller sent", Haiku still added 6 in 12 saves.
+- Telling the agent to search 3 times before it says "not in the wiki" did not help: 21 of 24 for both models. It is not used.
+- The agent's `description` tells the caller to set `model: "haiku"` for a find. In 4 real sessions, the 2 finds ran on Haiku, and the save and the mixed call ran on Sonnet.
+
+Run it again: `python3 evals/agent.py ~/loam-wiki --models sonnet,haiku`.
+
+## Test of `/loam:improve`, 2026-12-29
+
+Three real sessions with Sonnet on small new wikis, one run each. GitHub access was blocked, so no issue could be posted.
+
+| Case | Result |
+|---|---|
+| Coffee notes went to the inbox (the user's words started the skill, with no command) | One rule changed. A new run picked the right folder. A second run, after the skill stopped asking before a rule change, finished in one turn. No issue suggested. |
+| The librarian should push after a save | Two wordings failed and were reverted. An issue draft was shown. |
+| The librarian should reply with the full page | It found the limit in the agent file, changed no rule, and showed an issue draft. |
+
+The two drafts did not hold the client name or the project name from the request. Not tested: posting a real issue.
+
+A review found that `git revert` could also delete the user's own uncommitted rules. The skill now commits those alone first. Tested with changed rules and with rules that were not in git: after the undo, the user's rule was still there.
 
 ## Not in this version
 

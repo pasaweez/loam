@@ -10,7 +10,8 @@ You work. At the end of a session, you run `/loam:wrap-up`, and Claude files wha
 | `/loam:wrap-up` | Reads the whole transcript of this session, also what a compaction removed, and saves its decisions, lessons, terms, sources, and project facts. |
 | Auto-save (off by default) | Files what the session learned while you work, and before each compaction. You type nothing. |
 | `/loam:watch-later <url>` | Adds a link to a queue in the wiki, or as a note in a folder you pick, with a short preview of what you may get from it. |
-| `loam:librarian` | The agent that finds and files pages. Ask it from any project. |
+| `/loam:improve` | When the wiki missed a page or saved to the wrong place: changes your rules and tests the change. If that does not help, it drafts an issue for the loam developers. |
+| `loam:librarian` | The agent that finds and files pages. Ask it from any project. It needs `python3` for its fast search, and works without it. |
 
 ## Install
 
@@ -43,9 +44,15 @@ When an index grows past 200 lines, the next session tells you and offers to spl
 
 ## Make it yours
 
-- The rules are in `CLAUDE.md` in your wiki folder: folders, page format, and how to find and save. Edit them. The agent follows your copy.
+- The rules are in `CLAUDE.md` in your wiki folder: folders, page format, and how to find and save. Edit them, or run `/loam:improve` after a mistake. The agent follows your copy.
 - To use your own wiki agent, name it in `~/.claude/CLAUDE.md`. The skills call it in place of `loam:librarian`.
 - To get one note for each watch-later link in another folder, such as an Obsidian vault, name the folder in `~/.claude/CLAUDE.md`. Example: "Watch-later notes go in `~/Notes/Watch Later/`."
+
+## Small on purpose
+
+loam should hold only what Claude Code does not do well by itself. When a new model or a large Claude Code change comes out, each part is tested again, and a part that no longer helps is removed. The tests and the parts that were not built are in [docs/design/loam.md](docs/design/loam.md).
+
+It should also work on a small plan, so few tokens is a goal. When a script is enough, a script does the work, such as the page search. Claude is told to use Haiku for a find. A save runs on Sonnet.
 
 ## Privacy
 
@@ -54,6 +61,8 @@ loam never pushes your wiki. The skills and the agent are told to refuse secrets
 `/loam:wrap-up` writes the conversation to a temporary folder that only you can read, and Claude deletes it at the end. A script replaces common kinds of keys and tokens in that text with `[secret]`. It does not find every secret.
 
 Auto-save reads your sessions without asking each time, so it is off until you turn it on. Its background Claude gets the text, with the same `[secret]` filter, has no shell, and may edit only files in the wiki folder. The log is in the plugin's data folder, `~/.claude/plugins/data/`.
+
+`/loam:improve` can post an issue on this public repo. It shows you the full text first and posts only after you say yes. Check the text for private facts.
 
 ## Status
 
