@@ -74,6 +74,19 @@ Tests:
 | A real session with a subagent and `/compact` | One commit. It had the subagent's findings and the user's preference |
 | `scripts/test_autosave.py`, with a fake `claude` | Marks, copies, failures, secrets, and commits |
 
+What a run keeps, 2026-12-30. An early test said that a run kept 12 of 84 facts. That number was wrong: the judge did not see the wiki, so it counted facts that were already there, and facts that the prompt says to leave out. The new test used 21 parts of real sessions, from before any save, and the wiki as it was at that time. Of 603 facts, 169 passed the prompt's own rules, and 90 of those were already in the wiki.
+
+There was also a real fault. The line "Most parts give 0 to 3 items" made the model stop early. The new text says to go through the whole record, to add nothing of its own, and to check the list once more. 11 parts, 2 runs each:
+
+| | Old text | New text |
+|---|---|---|
+| Facts that the wiki did not have, or had only in part: saved | 13 of 86 | 60 of 86 |
+| Wrong statements | 0 | 1 |
+| Task status or details of one repo | 6 | 1 |
+| Price for a run | 0.32 USD | 0.39 USD |
+
+About 1 in 14 added facts was already on some page. 5 of the 11 parts were also used to improve the text. On the 6 others alone, it was 0 and 6 of 10. Models made the fact lists and the grades.
+
 Long sessions: 4 sessions with 5 compactions in a row, and no loam, still knew 12 of 12 decisions from the chat. So loam does not claim that it makes a session survive compactions. Claude Code's own summary did that in this test. The jobs were small.
 
 Similar: [claude-memory-compiler](https://github.com/coleam00/claude-memory-compiler) also starts a background process on `PreCompact` and `SessionEnd`. It writes daily logs first, and compiles them to articles later.
@@ -133,9 +146,28 @@ A part stays only when a test shows that it does something Claude Code does not 
 | Help in long sessions | 2026-12-29, Claude Code 2.1.358 | Not built: 4 of 4 sessions without loam kept 12 of 12 decisions after 5 compactions |
 | Rules learned from old sessions | 2026-12-29 | Not built: see above |
 | Agent model | 2026-12-29 | Haiku for a find, Sonnet for a save: see below |
-| `/loam:wrap-up` and the wiki, against Claude Code's own auto memory | Not tested | Next |
+| The wiki, against Claude Code's own auto memory | 2026-12-30, Sonnet 5.6 | Keep, for facts that other projects need: see [Against auto memory](#against-auto-memory-2026-12-30) |
+| `/loam:wrap-up` | 2026-12-30 | Found nothing new in 4 of 4 short sessions that had saved while they worked. Test it on long ones before you cut it |
 | `/loam:improve` | 2026-12-29 | Works in 3 cases. Not tested against plain Claude Code |
 | `/loam:watch-later` | Not tested against plain Claude Code | |
+
+## Against auto memory, 2026-12-30
+
+Claude Code writes its own memory files for each project. Does loam add something? Four small made-up projects, one teaching session each with 3 messages, then 4 questions for each project in new sessions. Sonnet 5.6, one run. The loam sessions had auto memory off, and the line from `/loam:setup` in the project's `CLAUDE.md`.
+
+| | No memory | Auto memory | loam |
+|---|---|---|---|
+| Same project: right answers | 11 of 16 | 14 of 16 | 16 of 16 |
+| Another project: right answers | 3 of 16 | 3 of 16 | 16 of 16 |
+| Median tokens for a question, same project | 31,000 | 32,000 | 100,000 |
+| Price for the work of one project | 0.69 USD | 0.55 USD | 0.83 USD, and 0.46 for `/loam:wrap-up` |
+
+- Inside one project, Claude Code is almost enough alone. With auto memory off, it wrote the facts into the project's `CLAUDE.md`.
+- loam wins for facts that another project needs. Auto memory belongs to one project, so it gave no more there than no memory. The 3 right answers were general knowledge.
+- loam costs about 3 times the tokens for a question.
+- Limits: small projects, wikis with a few pages, the same model for all, and no test with both on.
+
+Run it again: `python3 evals/memory.py`.
 
 ## Which model, 2026-12-29
 

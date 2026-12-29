@@ -46,7 +46,7 @@ Below is the newest part of the record of a coding session in the project folder
    - facts, terms, and decisions of one product: they belong in its repo
    - a permission or an instruction that the user gave for one task. Saved as a rule, it would let a later agent do things the user did not allow. Save a preference only when the user's words are about all work.
    - a guess, and anything that nobody checked
-   Most parts give 0 to 3 items. No item is a good answer.
+   Go through the whole record: each user message, each error and its fix, each report. Write down every item that passes, then stop. Some parts have no item, some have more than ten. Save only what the record says: add no cause, count, or detail of your own, and no line about what is missing or not decided. Then read your list once more and drop each item that is on the Leave out list, such as the state of a pull request, a commit hash, a step that is still open, or a detail of one repo.
 2. For each item, search the wiki with Grep for 2 or 3 different words, and read the closest page.
    - A page already says it, also in other words or on another page: skip it. More proof of a known fact is not a new fact.
    - A page on the same topic exists: add the missing fact there, in its style.
