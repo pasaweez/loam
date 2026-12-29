@@ -29,8 +29,8 @@ The wiki agent is the one the user's `CLAUDE.md` names for the wiki. If it names
 3. Drop what is already in the project's `CLAUDE.md`, its git history, or the wiki. If not sure, ask the wiki agent to find the topic.
 4. Never include secrets, tokens, personal data of private people, or the user's feelings.
 5. If the list is empty, say "nothing to save" and stop.
-6. Call the wiki agent once, in the foreground, with the project name, the date, and every item with its type and source.
+6. Save corrections about this project only in auto-memory. Then call the wiki agent once, in the foreground, with the project name, the date, and every other item with its type and source.
 7. Check its reply: open one created page. Its frontmatter must have `sources` and `generated`, and no new `verified`.
 8. Delete the folder with the part files. It holds the conversation in plain text.
 
-Reply in at most 9 lines: how many parts you read, each saved item with its wiki path, each skipped item with its reason, the commit hash.
+Reply in at most 9 lines: how many parts you read, each saved item with its wiki path or "auto-memory", each skipped item with its reason, the commit hash.

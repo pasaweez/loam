@@ -85,9 +85,9 @@ When the user corrects Claude, does a later session make the same mistake? Six m
 
 - An agent that is about to make a mistake does not know that it should search. So the rule must be there from the start.
 - loam uses the last way. A `CLAUDE.md` for all projects is the user's own file, and it would grow without an end.
-- `scripts/rules.py` shows only `wiki/me/index.md`, at most 9,000 characters, about 2,500 tokens. The indexes of one real wiki with 1,100 pages are about 37,000 tokens, too much for each session. For knowledge, the search is cheaper.
+- `scripts/rules.py` shows only `wiki/me/index.md`, at most about 9,000 characters, or 2,500 tokens. When the list is longer, it drops the file names and cuts the long lines, so keep the rule at the start of the description. The indexes of one real wiki with 1,100 pages are about 37,000 tokens, too much for each session. For knowledge, the search is cheaper.
 - The 2 misses were one session that did not follow the rule on short replies. The rule was in its index.
-- Limits: made-up cases, short sessions, and the second task came right after the first.
+- Limits: the test script is not in this repo, made-up cases, short sessions, and the second task came right after the first.
 
 ## Keep or cut
 
