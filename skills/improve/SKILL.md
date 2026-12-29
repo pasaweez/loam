@@ -1,0 +1,27 @@
+---
+name: improve
+description: Changes the user's wiki rules when loam finds or files something wrong, tests the change, and offers to report it to the developers when the rules cannot fix it. Use when the user types /improve, or says that the wiki missed a page, gave a wrong answer, or saved to the wrong place.
+argument-hint: "[what went wrong]"
+---
+
+# improve
+
+The rules are in `${user_config.wiki_dir}/CLAUDE.md`. If the path starts with `~`, use the full home folder path in its place. The wiki agent is the one the user's `CLAUDE.md` names for the wiki. If it names none, use `loam:librarian`.
+
+1. Take the case from `$ARGUMENTS` or this session: what was asked, what happened, what the user wanted. If one of these is missing, ask.
+2. Find the cause. Read the rules, and look at the pages and `git log` in the wiki folder. If the page is only missing or wrong, fix that through the wiki agent and stop: no rule is needed.
+3. Show the user the smallest rule change that would prevent it, and why. Change an old rule before you add a new one. Write it only after a yes. Commit only `CLAUDE.md`, in the wiki folder, and never push. If that folder is not its own git repo, do not commit.
+4. Test it. Call the wiki agent in a new run with the same kind of request, and do not tell it the answer. For a save, tell it to say which page and folder it would use, and to write nothing.
+5. Fixed: reply with the rule, the commit hash, and the test result. Not fixed: try one other wording, and test again.
+6. Still not fixed, or the cause is in loam itself (its agent, a skill, or a script): undo the rule changes that did not help, with `git revert`. Then tell the user that their `CLAUDE.md` cannot fix this, and suggest an issue for the loam developers. See below.
+
+## Issue for the developers
+
+The issue page is public. Take the facts from this session, but write them new: no page text, page names, project or person names, paths, or secrets. Use a made-up example of the same kind.
+
+1. Look for the same problem: `gh issue list -R pasaweez/loam --state all --search "<words>"`. If there is one, give its link and offer to add a comment.
+2. Show the full draft, title and body:
+   - What I asked, what happened, what I expected
+   - What I changed in `CLAUDE.md`, and the test result
+   - loam version (`${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`), `claude --version`, and the system
+3. Post it only after the user says yes to that draft: `gh issue create -R pasaweez/loam --title "<title>" --body-file <temp file>`. If `gh` is missing or not signed in, give the draft and https://github.com/pasaweez/loam/issues/new to paste it in.

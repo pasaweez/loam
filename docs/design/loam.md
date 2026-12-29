@@ -15,6 +15,7 @@ Version 0.4.0, 2026-12-25. loam is the public version of one person's private wi
 | What `/loam:wrap-up` reads | The transcript file of the session, through `skills/wrap-up/scripts/transcript.py`. Not Claude's memory of it. | A compaction removes old messages from the context, but the file keeps them. The script cuts tool output, so a 24 MB file became 194,000 characters. |
 | `/loam:setup` | Only the user can start it | It creates files and a git repo. |
 | Wiki inside another repo | Setup asks before it commits | A push of the outer repo could publish private notes. |
+| `/loam:improve` | The user starts it after a mistake. It changes the wiki's `CLAUDE.md`, tests, and suggests an issue when that does not help | Some causes are in loam, not in the user's rules. The issue page is public, so the user sees the draft first. |
 
 ## Prior art
 
@@ -45,6 +46,18 @@ Fresh `claude -p` sessions on Sonnet, on small test wikis.
 | `/loam:wrap-up` in a session after `/compact`, with orders to drop every decision (2026-12-25) | Saved the decision and the code name from before the compaction, one commit, temporary folder deleted |
 
 Limits: the transcript format is not a public interface, so a Claude Code update can break the script. The skill then says so and uses the conversation it still has. A session with more than 4 parts, which uses one agent for each part, was not tested from start to end. The test user's own `CLAUDE.md` was loaded, and the prompts named `loam:librarian`. Nobody has tested it on a computer with no other setup. Substack, Instagram, and article links were not tested in this version.
+
+## Test of `/loam:improve`, 2026-12-29
+
+Three real sessions with Sonnet on small new wikis, one run each. GitHub access was blocked, so no issue could be posted.
+
+| Case | Result |
+|---|---|
+| Coffee notes went to the inbox (the user's words started the skill, with no command) | One rule changed after a yes. A new run picked the right folder. No issue suggested. |
+| The librarian should push after a save | Two wordings failed and were reverted. An issue draft was shown. |
+| The librarian should reply with the full page | It found the limit in the agent file, changed no rule, and showed an issue draft. |
+
+The two drafts did not hold the client name or the project name from the request. Not tested: posting a real issue.
 
 ## Not in this version
 

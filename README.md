@@ -9,6 +9,7 @@ You work. At the end of a session, you run `/loam:wrap-up`, and Claude files wha
 | `/loam:setup` | Creates the wiki folder, its rules file, and the first index and log. It never overwrites a file. |
 | `/loam:wrap-up` | Reads the whole transcript of this session, also what a compaction removed, and saves its decisions, lessons, terms, sources, and project facts. |
 | `/loam:watch-later <url>` | Adds a link to a queue in the wiki, or as a note in a folder you pick, with a short preview of what you may get from it. |
+| `/loam:improve` | When the wiki missed a page or saved to the wrong place: changes your rules and tests the change. If that does not help, it drafts an issue for the loam developers. |
 | `loam:librarian` | The agent that finds and files pages. Ask it from any project. |
 
 ## Install
@@ -24,7 +25,7 @@ You need `git`. `/loam:wrap-up` needs `python3`. For YouTube and Instagram links
 
 ## Make it yours
 
-- The rules are in `CLAUDE.md` in your wiki folder: folders, page format, and how to find and save. Edit them. The agent follows your copy.
+- The rules are in `CLAUDE.md` in your wiki folder: folders, page format, and how to find and save. Edit them, or run `/loam:improve` after a mistake. The agent follows your copy.
 - To use your own wiki agent, name it in `~/.claude/CLAUDE.md`. The skills call it in place of `loam:librarian`.
 - To get one note for each watch-later link in another folder, such as an Obsidian vault, name the folder in `~/.claude/CLAUDE.md`. Example: "Watch-later notes go in `~/Notes/Watch Later/`."
 
@@ -33,6 +34,8 @@ You need `git`. `/loam:wrap-up` needs `python3`. For YouTube and Instagram links
 loam never pushes your wiki. The skills and the agent are told to refuse secrets and the personal data of private people. That is an instruction to a model, not a filter, so read what it saves.
 
 `/loam:wrap-up` writes the conversation to a temporary folder that only you can read, and Claude deletes it at the end. A script replaces common kinds of keys and tokens in that text with `[secret]`. It does not find every secret.
+
+`/loam:improve` can post an issue on this public repo. It shows you the full text first and posts only after you say yes. Check the text for private facts.
 
 ## Status
 
