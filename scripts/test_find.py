@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as root:
     (wiki / "cache.md").write_text(page.format("Cache in a worktree", "Where the cache goes", "", "text"), encoding="utf-8")
     (wiki / "other.md").write_text(page.format("Other", "Another topic", "", "one cache word, สวัสดีครับบอส"), encoding="utf-8")
     (wiki / "old.md").write_text(page.format("Cache in a worktree", "Old", "status: deprecated\n", "text"), encoding="utf-8")
-    (wiki / "plain.md").write_text("no frontmatter, only a zebra", encoding="utf-8")
+    (wiki / "plain.md").write_text("no frontmatter, only a zebra\nstatus: deprecated is only text here", encoding="utf-8")
     (wiki / "index.md").write_text("* [Cache](cache.md)", encoding="utf-8")
 
     def find(*words):

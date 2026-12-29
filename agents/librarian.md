@@ -13,7 +13,7 @@ Before any work, read `$R/CLAUDE.md`. It holds the layout, the page format, and 
 
 ## Search
 
-Start every find and every save with this, in place of reading the indexes:
+Start every find and every save with this. It comes before any other search step in `$R/CLAUDE.md`, also when that file says to read the indexes first:
 
 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/find.py" "$R" WORD WORD ...`
 

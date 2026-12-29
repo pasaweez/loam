@@ -17,10 +17,12 @@ def main():
     c.execute("create virtual table page using fts5(head, body, path unindexed)")
     for p in wiki.rglob("*.md"):
         text = p.read_text(encoding="utf-8", errors="ignore")
-        if p.name in ("index.md", "log.md") or re.search(r"^status: *deprecated", text[:3000], re.M):
+        if p.name in ("index.md", "log.md"):
             continue
         match = re.match(r"---\n(.*?)\n---\n(.*)", text, re.S)
         front, body = match.groups() if match else ("", text)
+        if re.search(r"^status: *deprecated", front, re.M):
+            continue
         get = lambda key: (re.search(rf"^{key}: *(.*)$", front, re.M) or ["", ""])[1].strip("\"'")
         c.execute("insert into page values(?,?,?)", (f"{get('title')}: {get('description')} [{p.stem}] {get('tags')}", body, str(p)))
     score = {}

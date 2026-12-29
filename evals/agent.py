@@ -4,7 +4,8 @@
 python3 evals/agent.py WIKI_FOLDER [--models sonnet,haiku] [--finds 24] [--none 6] [--saves 12] [--out FOLDER]
 
 Opus writes the test from random pages: questions, questions that the wiki cannot answer, and save requests. Each model
-runs as the real `loam:librarian`. Then Opus grades. Your wiki is only read, and nothing is pushed. It uses your Claude plan:
+runs as the real `loam:librarian`. Then Opus grades. The agents work on a copy with no git remote.
+But they have a shell: if your wiki's CLAUDE.md names other folders on this computer, take those lines out first. It uses your Claude plan:
 24 finds, 6 without an answer, and 12 saves cost about 3 USD at list price for Sonnet and Haiku together, plus the grading.
 The results hold text from your wiki, so keep the output folder private.
 """
@@ -77,7 +78,10 @@ def main():
     (OUT / "work").mkdir(parents=True)
     source = a.wiki.expanduser()
     shutil.copytree(source / "wiki", OUT / "wiki/wiki")
-    shutil.copy(source / "CLAUDE.md", OUT / "wiki")
+    rules = (source / "CLAUDE.md").read_text(encoding="utf-8")
+    for path in (str(source.resolve()), str(source), str(source).replace(str(Path.home()), "~", 1)):
+        rules = rules.replace(path, str(OUT / "wiki"))  # so that the agents do not go back to the real wiki
+    (OUT / "wiki/CLAUDE.md").write_text(rules, encoding="utf-8")
     for args in (("init", "-q"), ("config", "user.name", "eval"), ("config", "user.email", "eval@localhost"), ("add", "-A"), ("commit", "-qm", "start"), ("tag", "eval-start")):
         git(OUT / "wiki", *args)  # a new repo with no remote, so nothing can be pushed
 
