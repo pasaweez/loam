@@ -22,13 +22,14 @@ The wiki agent is the one the user's `CLAUDE.md` names for the wiki. If it names
 2. Read the commits since the session started (`git log --since=<first time in part 1> --oneline` in each repo you touched). List only what will still matter next month:
    - **Decision**: what the user decided, date, reason.
    - **Lesson**: what broke or worked, and the fix. Skip one-off typos.
+   - **Correction**: what the user corrected in how you work, as one rule. When it holds for all their work, it is a page in `wiki/me/`, with the rule itself in the description. When it is about this project only, save it in auto-memory, not in the wiki.
    - **Term**: a new word or tool, with a one-line meaning.
    - **Source**: URL or repo path, fetch date, exact quotes with section, what it was used for.
    - **Project fact**: path, client, status, or a constraint not in that project's repo.
 3. Drop what is already in the project's `CLAUDE.md`, its git history, or the wiki. If not sure, ask the wiki agent to find the topic.
 4. Never include secrets, tokens, personal data of private people, or the user's feelings.
 5. If the list is empty, say "nothing to save" and stop.
-6. Call the wiki agent once, in the foreground, with the project name, the date, and every item with its type and source.
+6. Save corrections about this project only in auto-memory. Then call the wiki agent once, in the foreground, with the project name, the date, and every other item with its type and source.
 7. Check its reply: open one created page. Its frontmatter must have `sources` and `generated`, and no new `verified`.
 8. Delete the folder with the part files. It holds the conversation in plain text.
 9. Tell auto-save that this session is saved up to now, so it does not read it again:
@@ -37,4 +38,4 @@ The wiki agent is the one the user's `CLAUDE.md` names for the wiki. If it names
    CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" python3 "${CLAUDE_PLUGIN_ROOT}/scripts/autosave.py" mark "${CLAUDE_SESSION_ID}"
    ```
 
-Reply in at most 9 lines: how many parts you read, each saved item with its wiki path, each skipped item with its reason, the commit hash.
+Reply in at most 9 lines: how many parts you read, each saved item with its wiki path or "auto-memory", each skipped item with its reason, the commit hash.
