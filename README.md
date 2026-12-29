@@ -8,6 +8,7 @@ You work. At the end of a session, you run `/loam:wrap-up`, and Claude files wha
 |---|---|
 | `/loam:setup` | Creates the wiki folder, its rules file, and the first index and log. It never overwrites a file. |
 | `/loam:wrap-up` | Reads the whole transcript of this session, also what a compaction removed, and saves its decisions, lessons, terms, sources, and project facts. |
+| Your working rules | When you correct Claude, the rule goes to `wiki/me/`, or to Claude Code's own memory when it is about one project. Each new session starts with the list of your rules. |
 | `/loam:watch-later <url>` | Adds a link to a queue in the wiki, or as a note in a folder you pick, with a short preview of what you may get from it. |
 | `/loam:improve` | When the wiki missed a page or saved to the wrong place: changes your rules and tests the change. If that does not help, it drafts an issue for the loam developers. |
 | `loam:librarian` | The agent that finds and files pages. Ask it from any project. It needs `python3` for its fast search, and works without it. |

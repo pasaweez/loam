@@ -70,6 +70,25 @@ The idea, from `headroom learn`: read old sessions and write rules into `CLAUDE.
 
 Build it when the same miss comes back in 2 or more sessions and a fixed rule cannot cover it.
 
+## Corrections from the user, 2026-12-30
+
+When the user corrects Claude, does a later session make the same mistake? Six made-up cases (comments in code, language of the text, length of a reply, place of a file, type of money, commit message). One session makes the mistake and gets the correction. A new session gets a similar task, in the same project, and for 3 cases also in another one. The files of the first session were removed. Sonnet 5.6 did the work, Opus judged, 3 runs, so 27 checks for each way.
+
+| Where the correction goes | Later work kept it |
+|---|---|
+| Nowhere | 0 of 9 (1 run) |
+| The wiki, as in 0.5.0 | 18 of 27 |
+| The wiki, and the indexes of `wiki/me/` and `wiki/projects/` shown at session start | 24 of 27 |
+| Auto memory for one project, a rule in a shared `CLAUDE.md` for all work | 27 of 27 |
+| Auto memory for one project, `wiki/me/` with its index shown for all work | 27 of 27 |
+| The last way, as built here | 25 of 27 |
+
+- An agent that is about to make a mistake does not know that it should search. So the rule must be there from the start.
+- loam uses the last way. A `CLAUDE.md` for all projects is the user's own file, and it would grow without an end.
+- `scripts/rules.py` shows only `wiki/me/index.md`, at most 9,000 characters, about 2,500 tokens. The indexes of one real wiki with 1,100 pages are about 37,000 tokens, too much for each session. For knowledge, the search is cheaper.
+- The 2 misses were one session that did not follow the rule on short replies. The rule was in its index.
+- Limits: made-up cases, short sessions, and the second task came right after the first.
+
 ## Keep or cut
 
 A part stays only when a test shows that it does something Claude Code does not do as well alone, at a token cost that a small plan can carry.
@@ -87,6 +106,7 @@ A part stays only when a test shows that it does something Claude Code does not 
 | Rules learned from old sessions | 2026-12-29 | Not built: see above |
 | Agent model | 2026-12-29 | Haiku for a find, Sonnet for a save: see below |
 | `/loam:wrap-up` and the wiki, against Claude Code's own auto memory | Not tested | Next |
+| Rules shown at session start | 2026-12-30, Sonnet 5.6 | Keep: 25 of 27 corrections kept, against 18 |
 | `/loam:improve` | 2026-12-29 | Works in 3 cases. Not tested against plain Claude Code |
 | `/loam:watch-later` | Not tested against plain Claude Code | |
 

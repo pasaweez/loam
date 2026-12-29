@@ -22,6 +22,7 @@ The wiki agent is the one the user's `CLAUDE.md` names for the wiki. If it names
 2. Read the commits since the session started (`git log --since=<first time in part 1> --oneline` in each repo you touched). List only what will still matter next month:
    - **Decision**: what the user decided, date, reason.
    - **Lesson**: what broke or worked, and the fix. Skip one-off typos.
+   - **Correction**: what the user corrected in how you work, as one rule. When it holds for all their work, it is a page in `wiki/me/`, with the rule itself in the description. When it is about this project only, save it in auto-memory, not in the wiki.
    - **Term**: a new word or tool, with a one-line meaning.
    - **Source**: URL or repo path, fetch date, exact quotes with section, what it was used for.
    - **Project fact**: path, client, status, or a constraint not in that project's repo.

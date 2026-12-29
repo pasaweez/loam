@@ -1,0 +1,17 @@
+{
+  "description": "Shows the user's working rules (the index of wiki/me) at the start of a session.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/rules.py"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
