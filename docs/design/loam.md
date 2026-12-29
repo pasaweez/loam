@@ -15,6 +15,7 @@ Version 0.4.0, 2026-12-25. loam is the public version of one person's private wi
 | What `/loam:wrap-up` reads | The transcript file of the session, through `skills/wrap-up/scripts/transcript.py`. Not Claude's memory of it. | A compaction removes old messages from the context, but the file keeps them. The script cuts tool output, so a 24 MB file became 194,000 characters. |
 | `/loam:setup` | Only the user can start it | It creates files and a git repo. |
 | Wiki inside another repo | Setup asks before it commits | A push of the outer repo could publish private notes. |
+| `/loam:improve` | The user starts it after a mistake. It changes the wiki's `CLAUDE.md` without a question, tests, and suggests an issue when that does not help | loam should stop the user as little as possible, and `git revert` undoes a rule. Some causes are in loam, not in the user's rules. The issue page is public, so the user sees the draft first. |
 
 ## Prior art
 
@@ -86,6 +87,7 @@ A part stays only when a test shows that it does something Claude Code does not 
 | Rules learned from old sessions | 2026-12-29 | Not built: see above |
 | Agent model | 2026-12-29 | Haiku for a find, Sonnet for a save: see below |
 | `/loam:wrap-up` and the wiki, against Claude Code's own auto memory | Not tested | Next |
+| `/loam:improve` | 2026-12-29 | Works in 3 cases. Not tested against plain Claude Code |
 | `/loam:watch-later` | Not tested against plain Claude Code | |
 
 ## Which model, 2026-12-29
@@ -108,6 +110,20 @@ Sonnet 5.6 and Haiku 5.5 ran as the real agent on copies of one real wiki of abo
 - The agent's `description` tells the caller to set `model: "haiku"` for a find. In 4 real sessions, the 2 finds ran on Haiku, and the save and the mixed call ran on Sonnet.
 
 Run it again: `python3 evals/agent.py ~/loam-wiki --models sonnet,haiku`.
+
+## Test of `/loam:improve`, 2026-12-29
+
+Three real sessions with Sonnet on small new wikis, one run each. GitHub access was blocked, so no issue could be posted.
+
+| Case | Result |
+|---|---|
+| Coffee notes went to the inbox (the user's words started the skill, with no command) | One rule changed. A new run picked the right folder. A second run, after the skill stopped asking before a rule change, finished in one turn. No issue suggested. |
+| The librarian should push after a save | Two wordings failed and were reverted. An issue draft was shown. |
+| The librarian should reply with the full page | It found the limit in the agent file, changed no rule, and showed an issue draft. |
+
+The two drafts did not hold the client name or the project name from the request. Not tested: posting a real issue.
+
+A review found that `git revert` could also delete the user's own uncommitted rules. The skill now commits those alone first. Tested with changed rules and with rules that were not in git: after the undo, the user's rule was still there.
 
 ## Not in this version
 
