@@ -16,6 +16,7 @@ if os.environ.get("FAIL"): sys.exit("no login")
 os.makedirs("wiki", exist_ok=True)
 open("wiki/new.md", "a").write("fact\\n")
 print(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Write", "input": {"file_path": os.getcwd() + "/wiki/new.md"}}]}}))
+print(json.dumps({"type": "system", "message": "some notice"}))
 print(json.dumps({"type": "result", "subtype": "success", "result": "saved", "total_cost_usd": 0.1, "usage": {}}))
 '''
 
@@ -53,6 +54,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "first question" in text and "ghp_" not in text and "[secret]" in text and '"proj"' in text
     assert git("show", "--name-only", "--format=").split() == ["wiki/new.md"] and "?? mine.md" in git("status", "--short")
     assert not run("hook", stdin=start).stdout
+    (wiki / "wiki/index.md").write_text("line\n" * 201)
+    assert "201 lines" in run("hook", stdin=start).stdout, "a long index is reported"
+    (wiki / "wiki/index.md").unlink()
 
     seen.write_text("")
     run("save", chat, 50)

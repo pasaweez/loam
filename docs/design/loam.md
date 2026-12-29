@@ -79,6 +79,20 @@ Similar: [claude-memory-compiler](https://github.com/coleam00/claude-memory-comp
 
 Limits: the background run loads only project settings, so a login that comes from `~/.claude/settings.json` may not work there. If another session has edits in the same wiki file, the commit takes them too. Not tested: T3 Code's own background compaction, Linux, and more than one day of use.
 
+## No tidy skill
+
+The question: does loam need a skill or a schedule that tidies the wiki? Tested on 2026-12-29. No, only a notice.
+
+| Test | Result |
+|---|---|
+| 160 most similar page pairs out of 543 pages in one real wiki, 8 days old, that has a nightly check | 0 duplicates, 0 conflicts. The judge found 10 of 10 planted ones |
+| 3 new wikis, filled only by auto-save from real sessions, 22 to 24 files each | 0 broken links, 0 missing fields, and a reviewer model found 0 problems |
+| 394 pages in one folder, against 23 topic folders | 23 and 24 of 24 questions right. The one long index cost 1.9 times the tokens |
+| "Tidy this wiki", with no skill, 3 times | The index was split into 14 or 15 topics in about 1 minute for 0.50 to 0.57 USD. No page changed or lost. Tokens for a question fell by about 40%. 46 of 48 answers were right, and 16 of 16 before the split |
+| Auto-save on a wiki with a 397-line index, 2 times | It did not split it |
+
+So the session start says when an index passes 200 lines, and the user can say yes. This works only with auto-save on. Add a tidy skill when a real wiki shows duplicates or conflicts. Look again after a month of auto-save: these wikis were young.
+
 ## Not in this version
 
 - A check script for broken links and missing fields. The librarian checks the pages it touched.

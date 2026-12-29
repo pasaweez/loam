@@ -29,6 +29,7 @@ DATA = Path(os.environ.get("CLAUDE_PLUGIN_DATA") or "~/.claude/plugins/data/loam
 MODEL = "sonnet"
 # Characters of new text before a save starts. Stop comes after every reply, so it waits for more.
 MIN_CHARS = {"Stop": 60_000, "PreCompact": 4_000, "SessionEnd": 4_000}
+MAX_INDEX = 200  # lines; the same number as in the wiki's CLAUDE.md
 CHUNK = 120_000  # characters for one background run
 
 PROMPT = """You keep the wiki in this folder. Follow its CLAUDE.md for folders, page format, index, and log. You have no shell: skip its git and script steps. The caller commits your files.
@@ -113,8 +114,10 @@ def file_part(part, project, session):
             continue
         if row.get("type") == "result":
             end = row
-        for block in (row.get("message") or {}).get("content") or []:
-            if isinstance(block, dict) and block.get("type") == "tool_use" and block["name"] in ("Edit", "Write"):
+        if row.get("type") != "assistant":
+            continue
+        for block in row["message"]["content"]:
+            if block.get("type") == "tool_use" and block["name"] in ("Edit", "Write"):
                 files.add(os.path.realpath(WIKI / block["input"].get("file_path", "")))
     if run.returncode or end.get("subtype") != "success":
         raise RuntimeError((end.get("result") or run.stderr or run.stdout)[-300:] or f"exit code {run.returncode}")
@@ -175,6 +178,10 @@ def hook():
     if event["hook_event_name"] == "SessionStart":
         if problem.exists():
             print(f"loam auto-save does not work: {problem.read_text()[:400]} Tell the user, and offer to fix it.")
+        for index in sorted((WIKI / "wiki").rglob("index.md")):
+            lines = len(index.read_text(encoding="utf-8", errors="ignore").splitlines())
+            if lines > MAX_INDEX:
+                print(f"loam: {index} has {lines} lines, so each search costs more. Tell the user in one line, and offer to split it by topic as {WIKI}/CLAUDE.md says.")
         return
     subprocess.Popen(
         [sys.executable, __file__, "save", event["transcript_path"], str(MIN_CHARS[event["hook_event_name"]])],

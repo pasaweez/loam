@@ -39,6 +39,8 @@ It uses tokens from your plan. In 10 runs on real sessions, one run used about 4
 
 It judges by itself, so read what it writes. In a test on 5 real sessions, a reviewer model found 35 of 46 added facts good. The others were duplicates or too narrow. The prompt is stricter since then. Each save is one git commit, so `git revert` removes it.
 
+When an index grows past 200 lines, the next session tells you and offers to split it by topic.
+
 ## Make it yours
 
 - The rules are in `CLAUDE.md` in your wiki folder: folders, page format, and how to find and save. Edit them. The agent follows your copy.

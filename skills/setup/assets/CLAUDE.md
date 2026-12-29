@@ -35,7 +35,7 @@ status: draft        # draft, stable, or deprecated
 
 ## Index and log
 
-- Each folder has an `index.md`, one line for each page: `* [Title](file.md) - description`. Split a folder when its index passes 200 lines.
+- Each folder has an `index.md`, one line for each page: `* [Title](file.md) - description`. When it passes 200 lines, move its lines into one `index-<topic>.md` for each topic, and let `index.md` list those. The pages stay where they are, so links keep working.
 - `wiki/log.md` has the newest day first: a `## YYYY-MM-DD` heading, then `- save | [Title](path.md) | from <source>`.
 
 ## Find
