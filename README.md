@@ -32,7 +32,7 @@ You need `git`. `/loam:wrap-up` needs `python3`. For YouTube and Instagram links
 
 loam should hold only what Claude Code does not do well by itself. When a new model or a large Claude Code change comes out, each part is tested again, and a part that no longer helps is removed. The tests and the parts that were not built are in [docs/design/loam.md](docs/design/loam.md).
 
-It should also work on a small plan, so few tokens is a goal. A script does the work when a script is enough: the search costs no model call. The agent finds pages with Haiku and saves with Sonnet.
+It should also work on a small plan, so few tokens is a goal. When a script is enough, a script does the work, such as the page search. The agent answers with Haiku and saves with Sonnet.
 
 ## Privacy
 
