@@ -48,15 +48,23 @@ def call_line(block):
     return f"- {block['name']}: {shorten(str(detail), 400)}"
 
 
-def entries(lines):
+def entries(lines, since=""):
+    """Yield (time, text) for each entry after the time `since`."""
     tool_names = {}
     for line in lines:
         try:
             row = json.loads(line)
         except ValueError:
             continue  # The last line can be half written: the session is still running.
-        kind = row.get("type")
+        kind, time = row.get("type"), row.get("timestamp") or ""
         if row.get("isSidechain"):
+            continue
+        if time <= since:
+            # Already read. Keep the tool names: the result can come after `since`.
+            content = (row.get("message") or {}).get("content")
+            for block in content if isinstance(content, list) else []:
+                if block.get("type") == "tool_use":
+                    tool_names[block["id"]] = block["name"]
             continue
         if kind == "attachment" and row["attachment"].get("type") == "queued_command":
             # Sent while Claude was working: a message from the user, or an agent report.
@@ -65,25 +73,25 @@ def entries(lines):
         if kind not in ("user", "assistant"):
             continue
         if row.get("isCompactSummary"):
-            yield "\n## [compaction here; the full messages are above]"
+            yield time, "\n## [compaction here; the full messages are above]"
             continue
         content = row.get("message", {}).get("content")
         text = REMINDER.sub("", text_of(content)).strip()
         if text and not text.startswith(NOISE):
-            yield f"\n## {kind} {row.get('timestamp', '')[:16]}\n{text}"
+            yield time, f"\n## {kind} {time[:16]}\n{text}"
         for block in content if isinstance(content, list) else []:
             if block.get("type") == "tool_use":
                 tool_names[block["id"]] = block["name"]
-                yield call_line(block)
+                yield time, call_line(block)
             elif block.get("type") == "tool_result":
                 name = tool_names.get(block.get("tool_use_id"), "")
                 result = text_of(block.get("content"))
                 if result.strip().startswith(NO_REPORT):
                     continue
                 if name.split("__")[-1].endswith(FULL_RESULT_TOOLS):
-                    yield f"  result: {result[:8000]}"
+                    yield time, f"  result: {result[:8000]}"
                 elif block.get("is_error"):
-                    yield f"  error: {shorten(result, 400)}"
+                    yield time, f"  error: {shorten(result, 400)}"
 
 
 def find_transcript(session_id):
@@ -107,7 +115,7 @@ def split(text):
 
 def main():
     with find_transcript(sys.argv[1]).open(encoding="utf-8") as lines:
-        text = SECRET.sub("[secret]", "\n".join(entries(lines)))
+        text = SECRET.sub("[secret]", "\n".join(text for _, text in entries(lines)))
     folder = Path(tempfile.mkdtemp(prefix="wrap-up-"))  # Only this user can read it.
     for number, part in enumerate(split(text), 1):
         path = folder / f"part-{number:02}.md"

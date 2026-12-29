@@ -1,6 +1,6 @@
 # loam design
 
-Version 0.4.0, 2026-12-25. loam is the public version of one person's private wiki setup. The private notes, persona, and paths are not here.
+Version 0.5.0, 2026-12-29. loam is the public version of one person's private wiki setup. The private notes, persona, and paths are not here.
 
 ## Decisions
 
@@ -13,6 +13,7 @@ Version 0.4.0, 2026-12-25. loam is the public version of one person's private wi
 | Another agent | The skills use the agent that the user's `CLAUDE.md` names, if there is one | People with a wiki agent keep it. |
 | Watch-later notes | One queue page in the wiki. If the user's `CLAUDE.md` names a folder, one note for each link goes there. | Some people do not open the wiki to pick a video. A line in `CLAUDE.md` needs no new option. |
 | What `/loam:wrap-up` reads | The transcript file of the session, through `skills/wrap-up/scripts/transcript.py`. Not Claude's memory of it. | A compaction removes old messages from the context, but the file keeps them. The script cuts tool output, so a 24 MB file became 194,000 characters. |
+| Auto-save | Hooks start `scripts/autosave.py` in the background: `Stop` (60,000 new characters), `PreCompact` and `SessionEnd` (4,000). Off by default. | See [Auto-save](#auto-save) |
 | `/loam:setup` | Only the user can start it | It creates files and a git repo. |
 | Wiki inside another repo | Setup asks before it commits | A push of the outer repo could publish private notes. |
 
@@ -45,6 +46,38 @@ Fresh `claude -p` sessions on Sonnet, on small test wikis.
 | `/loam:wrap-up` in a session after `/compact`, with orders to drop every decision (2026-12-25) | Saved the decision and the code name from before the compaction, one commit, temporary folder deleted |
 
 Limits: the transcript format is not a public interface, so a Claude Code update can break the script. The skill then says so and uses the conversation it still has. A session with more than 4 parts, which uses one agent for each part, was not tested from start to end. The test user's own `CLAUDE.md` was loaded, and the prompts named `loam:librarian`. Nobody has tested it on a computer with no other setup. Substack, Instagram, and article links were not tested in this version.
+
+## Auto-save
+
+The question: how much of what a session learns never gets into the wiki? Measured on one user's real sessions, 2026-12-29.
+
+- 129 sessions in 8 days: 97 ran `/loam:wrap-up`, 23 saved in another way, 9 saved nothing.
+- 10 sessions with a compaction, 9 of them with a wrap-up. A model listed the lasting knowledge in random parts of them and in 17 subagent transcripts, 90 items. The wiki had 57, had a part of 23, and missed 10. So this is the loss with wrap-up in use. Some of the 57 were in the wiki before the session.
+
+Choices:
+
+| Choice | Why |
+|---|---|
+| `PreCompact` never blocks | The docs say that a blocked compaction after a context error makes the request fail |
+| No run on `SubagentStop` | 3 of the 4 subagent items that the wiki missed were in the subagent's report, and the main transcript has the report. A run for each subagent would cost much more |
+| A time mark for each thread, not for each session id | T3 Code and `/branch` copy a session to a new id with the same message times |
+| The mark moves only after a good save | A failed run is read again. The next session start tells the user about the failure |
+| The background Claude has no shell | The text of a session can hold instructions from a web page. The script commits the files, not the model |
+
+Tests:
+
+| Test | Result |
+|---|---|
+| 6 of those sessions again, on copies of the wiki | 4 of 5 missed items saved, 7 of 17 partial items completed. 4 of 10 runs saved nothing |
+| A review of the 46 added facts by another model | 35 good, 5 duplicates, 6 too narrow. One saved a permission for one task as if it were a rule. The prompt now forbids this, and it did not come back when 2 of the sessions ran again |
+| A real session with a subagent and `/compact` | One commit. It had the subagent's findings and the user's preference |
+| `scripts/test_autosave.py`, with a fake `claude` | Marks, copies, failures, secrets, and commits |
+
+Long sessions: 4 sessions with 5 compactions in a row, and no loam, still knew 12 of 12 decisions from the chat. So loam does not claim that it makes a session survive compactions. Claude Code's own summary did that in this test. The jobs were small.
+
+Similar: [claude-memory-compiler](https://github.com/coleam00/claude-memory-compiler) also starts a background process on `PreCompact` and `SessionEnd`. It writes daily logs first, and compiles them to articles later.
+
+Limits: the background run loads only project settings, so a login that comes from `~/.claude/settings.json` may not work there. If another session has edits in the same wiki file, the commit takes them too. Not tested: T3 Code's own background compaction, Linux, and more than one day of use.
 
 ## Not in this version
 
