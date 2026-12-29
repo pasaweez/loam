@@ -10,9 +10,11 @@ The rules are in `${user_config.wiki_dir}/CLAUDE.md`. If the path starts with `~
 
 1. Take the case from `$ARGUMENTS` or this session: what was asked, what happened, what the user wanted. If one of these is missing, ask.
 2. Find the cause. Read the rules, and look at the pages and `git log` in the wiki folder. If the page is only missing or wrong, fix that through the wiki agent and stop: no rule is needed.
-3. Show the user the smallest rule change that would prevent it, and why. Change an old rule before you add a new one. Write it only after a yes. Commit only `CLAUDE.md`, in the wiki folder, and never push. If that folder is not its own git repo, do not commit.
+3. Make the smallest rule change that would prevent it. Change an old rule before you add a new one.
+   - The wiki folder is its own git repo: write it now and commit only `CLAUDE.md`. Do not ask first, because `git revert` undoes it. Never push.
+   - It is not: show the change, and write it after a yes. Do not commit.
 4. Test it. Call the wiki agent in a new run with the same kind of request, and do not tell it the answer. For a save, tell it to say which page and folder it would use, and to write nothing.
-5. Fixed: reply with the rule, the commit hash, and the test result. Not fixed: try one other wording, and test again.
+5. Fixed: reply with the old and new rule, why, the test result, and `git revert <hash>` to undo it. Not fixed: try one other wording, and test again.
 6. Still not fixed, or the cause is in loam itself (its agent, a skill, or a script): undo the rule changes that did not help, with `git revert`. Then tell the user that their `CLAUDE.md` cannot fix this, and suggest an issue for the loam developers. See below.
 
 ## Issue for the developers

@@ -15,7 +15,7 @@ Version 0.4.0, 2026-12-25. loam is the public version of one person's private wi
 | What `/loam:wrap-up` reads | The transcript file of the session, through `skills/wrap-up/scripts/transcript.py`. Not Claude's memory of it. | A compaction removes old messages from the context, but the file keeps them. The script cuts tool output, so a 24 MB file became 194,000 characters. |
 | `/loam:setup` | Only the user can start it | It creates files and a git repo. |
 | Wiki inside another repo | Setup asks before it commits | A push of the outer repo could publish private notes. |
-| `/loam:improve` | The user starts it after a mistake. It changes the wiki's `CLAUDE.md`, tests, and suggests an issue when that does not help | Some causes are in loam, not in the user's rules. The issue page is public, so the user sees the draft first. |
+| `/loam:improve` | The user starts it after a mistake. It changes the wiki's `CLAUDE.md` without a question, tests, and suggests an issue when that does not help | loam should stop the user as little as possible, and `git revert` undoes a rule. Some causes are in loam, not in the user's rules. The issue page is public, so the user sees the draft first. |
 
 ## Prior art
 
@@ -53,7 +53,7 @@ Three real sessions with Sonnet on small new wikis, one run each. GitHub access 
 
 | Case | Result |
 |---|---|
-| Coffee notes went to the inbox (the user's words started the skill, with no command) | One rule changed after a yes. A new run picked the right folder. No issue suggested. |
+| Coffee notes went to the inbox (the user's words started the skill, with no command) | One rule changed. A new run picked the right folder. A second run, after the skill stopped asking before a rule change, finished in one turn. No issue suggested. |
 | The librarian should push after a save | Two wordings failed and were reverted. An issue draft was shown. |
 | The librarian should reply with the full page | It found the limit in the agent file, changed no rule, and showed an issue draft. |
 
