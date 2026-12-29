@@ -165,7 +165,8 @@ Claude Code writes its own memory files for each project. Does loam add somethin
 - Inside one project, Claude Code is almost enough alone. With auto memory off, it wrote the facts into the project's `CLAUDE.md`.
 - loam wins for facts that another project needs. Auto memory belongs to one project, so it gave no more there than no memory. The 3 right answers were general knowledge.
 - loam costs about 3 times the tokens for a question.
-- Limits: small projects, wikis with a few pages, the same model for all, and no test with both on.
+- Both on at the same time works: 15 of 16 in the same project, 15 of 16 in another one, 103,000 tokens for a question. With the line from `/loam:setup`, Claude wrote every fact to the wiki and nothing to auto memory. So they did not hold the same fact twice, but auto memory also added nothing. The 2 misses were one lesson that no one saved.
+- Limits: small projects, wikis with a few pages, the same model for all, and one run for each arm.
 
 Run it again: `python3 evals/memory.py`.
 

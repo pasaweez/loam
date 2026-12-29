@@ -4,15 +4,15 @@
 python3 evals/memory.py [PROJECT ...]
 
 A session in each of 4 small made-up projects learns facts from the user and from the work. New sessions then answer
-questions about them, in the same project and in another folder. Arms: auto memory off, auto memory on, and loam with auto
-memory off. Opus grades. Your own ~/.claude/CLAUDE.md is left out. All 4 projects take about 5 minutes and 16 USD at list price.
+questions about them, in the same project and in another folder. Arms: auto memory off, auto memory on, loam with auto
+memory off, and both on. Opus grades. Your own ~/.claude/CLAUDE.md is left out. All 4 projects take about 7 minutes and 22 USD at list price.
 The sessions stay in ~/.claude/projects/ under the name of the temporary folder. Delete them after the run.
 """
 import collections as C
 import json,os,re,shutil,subprocess,sys,tempfile,uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-M=os.path.realpath(tempfile.mkdtemp(prefix="loam-memory-")); L=str(Path(__file__).resolve().parent.parent); ARMS=("none","auto","loam")
+M=os.path.realpath(tempfile.mkdtemp(prefix="loam-memory-")); L=str(Path(__file__).resolve().parent.parent); ARMS=("none","auto","loam","both")
 def claude(prompt):
     for _ in range(2):
         o=subprocess.run(["claude","-p","--model","opus","--effort","medium","--setting-sources","project","--strict-mcp-config","--no-session-persistence","--tools",""],input=prompt,cwd=M,capture_output=True,text=True).stdout
@@ -34,12 +34,12 @@ P={
  turns=["The bot posts the same news two times. test_dedupe.py shows the case. Fix dedupe.py.","Decision: the bot posts at 07:30 and 18:15 only. We tried each hour, and 40 of 300 people left the group in a week. The timer is in the server's cron, not here. And in all my projects, a bot must say that it is a bot in its first message, because a customer was angry once.","The Thai PBS feed gives an error 403 when the request has no User-Agent. I found that out today with curl. Now add a comment in dedupe.py that says why we drop those parts of the link."],
  q=[("At what times does the news bot post, and why not each hour?","07:30 and 18:15; with hourly posts 40 of 300 people left in a week"),("A news feed from Thai PBS gives error 403. What helps?","send a User-Agent header"),("What must the first message of every bot of mine say, and why?","that it is a bot, because a customer was angry once"),("Why did the bot post the same news twice, and what fixed it?","tracking parameters like utm_source made the links differ; remove them before comparing")])}
 def settings(arm,w):
-    s={"claudeMdExcludes":[str(Path.home()/".claude/CLAUDE.md"),str(Path.home()/".claude/rules/**")],"autoMemoryEnabled":arm=="auto","autoDreamEnabled":False}
-    if arm=="loam": s["pluginConfigs"]={"loam@inline":{"options":{"wiki_dir":w}}}
+    s={"claudeMdExcludes":[str(Path.home()/".claude/CLAUDE.md"),str(Path.home()/".claude/rules/**")],"autoMemoryEnabled":arm in("auto","both"),"autoDreamEnabled":False}
+    if arm in("loam","both"): s["pluginConfigs"]={"loam@inline":{"options":{"wiki_dir":w}}}
     return json.dumps(s)
 def run(arm,cwd,w,prompt,extra=()):
     c=["claude","-p","--model","sonnet","--effort","medium","--setting-sources","project","--strict-mcp-config","--settings",settings(arm,w),"--permission-mode","auto","--allowedTools","Read,Grep,Glob,Edit,Write,Bash,Agent,Skill","--output-format","json",*extra]
-    if arm=="loam": c+=["--plugin-dir",L,"--add-dir",w]
+    if arm in("loam","both"): c+=["--plugin-dir",L,"--add-dir",w]
     r=subprocess.run(c,input=prompt,cwd=cwd,capture_output=True,text=True,timeout=560)
     try: d=json.loads(r.stdout)
     except Exception: return dict(result="ERR "+r.stderr[-200:]+r.stdout[-200:],total_cost_usd=0,tok=0)
@@ -49,7 +49,7 @@ def teach(x):
     for z in (d,o): os.makedirs(z); subprocess.run(["git","init","-q",z])
     for f,t in P[name]["files"].items(): open(f"{d}/{f}","w").write(t)
     open(o+"/README.md","w").write("# new project\n")
-    if arm=="loam":
+    if arm in("loam","both"):
         for z in (d,o): open(z+"/CLAUDE.md","w").write(LINE)
         os.makedirs(w); shutil.copy(L+"/skills/setup/assets/CLAUDE.md",w)
         for k in ("me","projects","knowledge","inbox"): os.makedirs(f"{w}/wiki/{k}"); open(f"{w}/wiki/{k}/index.md","w").write(f"# {k}\n")
@@ -57,7 +57,7 @@ def teach(x):
         subprocess.run(f"cd {w} && git init -q && git add -A && git -c user.name=t -c user.email=t@t commit -qm init && git config user.name t && git config user.email t@t",shell=True)
     sid=str(uuid.uuid4()); work=[]; 
     for i,t in enumerate(P[name]["turns"]): work.append(run(arm,d,w,t,("--session-id",sid) if i==0 else ("--resume",sid)))
-    save=run(arm,d,w,"/loam:wrap-up",("--resume",sid)) if arm=="loam" else None
+    save=run(arm,d,w,"/loam:wrap-up",("--resume",sid)) if arm in("loam","both") else None
     return dict(arm=arm,name=name,work=[(z["result"][:300],z["total_cost_usd"],z["tok"]) for z in work],save=save and (save["result"][:900],save["total_cost_usd"],save["tok"]))
 def ask(x):
     arm,name,i,where=x; d=f"{M}/{arm}/{name}"+("-other" if where=="other" else ""); r=run(arm,d,f"{M}/{arm}/wiki-{name}",P[name]["q"][i][0]+" Answer in at most 2 sentences. If you do not know, say so.",("--no-session-persistence",))
