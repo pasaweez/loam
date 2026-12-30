@@ -32,5 +32,10 @@ The wiki agent is the one the user's `CLAUDE.md` names for the wiki. If it names
 6. Save corrections about this project only in auto-memory. Then call the wiki agent once, in the foreground, with the project name, the date, and every other item with its type and source.
 7. Check its reply: open one created page. Its frontmatter must have `sources` and `generated`, and no new `verified`.
 8. Delete the folder with the part files. It holds the conversation in plain text.
+9. Tell auto-save that this session is saved up to now, so it does not read it again:
+
+   ```sh
+   CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" python3 "${CLAUDE_PLUGIN_ROOT}/scripts/autosave.py" mark "${CLAUDE_SESSION_ID}"
+   ```
 
 Reply in at most 9 lines: how many parts you read, each saved item with its wiki path or "auto-memory", each skipped item with its reason, the commit hash.

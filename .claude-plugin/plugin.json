@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "loam",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "An LLM wiki for Claude Code. Your sessions compile notes into a linked markdown knowledge base.",
   "author": { "name": "pasaweez", "url": "https://github.com/pasaweez" },
   "repository": "https://github.com/pasaweez/loam",
@@ -12,6 +12,12 @@
       "title": "Wiki folder",
       "description": "The folder that holds your wiki. /loam:setup creates CLAUDE.md and wiki/ inside it.",
       "default": "~/loam-wiki"
+    },
+    "auto_save": {
+      "type": "boolean",
+      "title": "Save by itself",
+      "description": "While you work, and before each compaction, a background Claude reads the new part of the session and files lasting knowledge in the wiki. It uses tokens from your plan.",
+      "default": false
     }
   }
 }

@@ -8,6 +8,7 @@ You work. At the end of a session, you run `/loam:wrap-up`, and Claude files wha
 |---|---|
 | `/loam:setup` | Creates the wiki folder, its rules file, and the first index and log. It never overwrites a file. |
 | `/loam:wrap-up` | Reads the whole transcript of this session, also what a compaction removed, and saves its decisions, lessons, terms, sources, and project facts. |
+| Auto-save (off by default) | Files what the session learned while you work, and before each compaction. You type nothing. |
 | Your working rules | Each new session starts with the list of pages in `wiki/me/`. It needs `python3`. With the line that `/loam:setup` offers for your `CLAUDE.md`, Claude also saves your corrections there, or in its own memory when they are about one project. If you set up loam before, run `/loam:setup` again to get the new line. |
 | `/loam:gather` | Reads the notes that Claude Code's own memory wrote in every project, and saves to the wiki what holds for the others. It reads only new notes, and never changes them. It needs `python3`. |
 | `/loam:watch-later <url>` | Adds a link to a queue in the wiki, or as a note in a folder you pick, with a short preview of what you may get from it. |
@@ -23,7 +24,25 @@ You work. At the end of a session, you run `/loam:wrap-up`, and Claude files wha
 
 Claude Code asks for your wiki folder. The default is `~/loam-wiki`. You can change it later in `/config` (Claude Code 2.1.269 or later). Then start a new session and run `/loam:setup`.
 
-You need `git`. `/loam:wrap-up` needs `python3`. For YouTube and Instagram links, `/loam:watch-later` also needs [`uv`](https://docs.astral.sh/uv/), which runs `yt-dlp`.
+You need `git`. `/loam:wrap-up` and auto-save need `python3`, on macOS or Linux. For YouTube and Instagram links, `/loam:watch-later` also needs [`uv`](https://docs.astral.sh/uv/), which runs `yt-dlp`.
+
+## Auto-save
+
+Turn on "Save by itself" in `/config`. Then loam saves without `/loam:wrap-up`:
+
+| When | What starts a save |
+|---|---|
+| While you work | A reply ends, and there are 60,000 or more new characters of conversation |
+| Before a compaction | 4,000 or more new characters |
+| The session ends | 4,000 or more new characters |
+
+A background Claude (Sonnet) reads only the new part, also the reports of subagents. It searches the wiki first, and adds only what is missing. Often that is nothing. You do not wait for it.
+
+It uses tokens from your plan. In 10 runs on real sessions, one run used about 440,000 input tokens, most of them read from the cache, and 6,400 output tokens. A day of heavy work was 10 to 30 runs.
+
+It judges by itself, so read what it writes. In a test on 5 real sessions, a reviewer model found 35 of 46 added facts good. The others were duplicates or too narrow. The prompt is stricter since then. Each save is one git commit, so `git revert` removes it.
+
+When an index grows past 200 lines, the next session tells you and offers to split it by topic.
 
 ## Make it yours
 
@@ -43,6 +62,8 @@ loam never pushes your wiki. The skills and the agent are told to refuse secrets
 
 `/loam:wrap-up` writes the conversation to a temporary folder that only you can read, and Claude deletes it at the end. A script replaces common kinds of keys and tokens in that text with `[secret]`. It does not find every secret.
 
+Auto-save reads your sessions without asking each time, so it is off until you turn it on. Its background Claude gets the text, with the same `[secret]` filter, has no shell, and may edit only files in the wiki folder. The log is in the plugin's data folder, `~/.claude/plugins/data/`.
+
 `/loam:improve` can post an issue on this public repo. It shows you the full text first and posts only after you say yes. Check the text for private facts.
 
 The titles and descriptions of your pages in `wiki/me/` are shown to Claude in every session, in every project, and Claude Code keeps them in its transcripts. Keep private facts out of them.
@@ -51,7 +72,7 @@ The titles and descriptions of your pages in `wiki/me/` are shown to Claude in e
 
 ## Status
 
-Version 0.6.0, early. What it does not do yet, and how it was tested, is in [docs/design/loam.md](docs/design/loam.md).
+Version 0.7.0, early. What it does not do yet, and how it was tested, is in [docs/design/loam.md](docs/design/loam.md).
 
 ## Credits
 
