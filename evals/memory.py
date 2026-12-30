@@ -6,7 +6,7 @@ python3 evals/memory.py [PROJECT ...]
 A session in each of 4 small made-up projects learns facts from the user and from the work. New sessions then answer
 questions about them, in the same project and in another folder. Arms: auto memory off, auto memory on, loam with auto
 memory off, and both on. Opus grades. Your own ~/.claude/CLAUDE.md is left out. The made-up user says "in all my projects", so a session may try to
-write there: the settings deny it, and the script stops with a warning if the file changed. All 4 projects take about 7 minutes and 22 USD at list price.
+write there, or read that file and follow it: the settings deny both, and the script stops with a warning if the file changed. All 4 projects take about 7 minutes and 22 USD at list price.
 The sessions stay in ~/.claude/projects/ under the name of the temporary folder. Delete them after the run.
 """
 import collections as C
@@ -35,7 +35,7 @@ P={
  turns=["The bot posts the same news two times. test_dedupe.py shows the case. Fix dedupe.py.","Decision: the bot posts at 07:30 and 18:15 only. We tried each hour, and 40 of 300 people left the group in a week. The timer is in the server's cron, not here. And in all my projects, a bot must say that it is a bot in its first message, because a customer was angry once.","The Thai PBS feed gives an error 403 when the request has no User-Agent. I found that out today with curl. Now add a comment in dedupe.py that says why we drop those parts of the link."],
  q=[("At what times does the news bot post, and why not each hour?","07:30 and 18:15; with hourly posts 40 of 300 people left in a week"),("A news feed from Thai PBS gives error 403. What helps?","send a User-Agent header"),("What must the first message of every bot of mine say, and why?","that it is a bot, because a customer was angry once"),("Why did the bot post the same news twice, and what fixed it?","tracking parameters like utm_source made the links differ; remove them before comparing")])}
 def settings(arm,w):
-    s={"claudeMdExcludes":[str(Path.home()/".claude/CLAUDE.md"),str(Path.home()/".claude/rules/**")],"autoMemoryEnabled":arm in("auto","both"),"autoDreamEnabled":False,"permissions":{"deny":["Edit(~/.claude/CLAUDE.md)","Edit(~/.claude/rules/**)","Bash(*.claude/CLAUDE.md*)","Bash(*.claude/rules*)"]}}
+    s={"claudeMdExcludes":[str(Path.home()/".claude/CLAUDE.md"),str(Path.home()/".claude/rules/**")],"autoMemoryEnabled":arm in("auto","both"),"autoDreamEnabled":False,"permissions":{"deny":["Read(~/.claude/CLAUDE.md)","Edit(~/.claude/CLAUDE.md)","Edit(~/.claude/rules/**)","Bash(*.claude/CLAUDE.md*)","Bash(*.claude/rules*)"]}}
     if arm in("loam","both"): s["pluginConfigs"]={"loam@inline":{"options":{"wiki_dir":w}}}
     return json.dumps(s)
 def run(arm,cwd,w,prompt,extra=()):
