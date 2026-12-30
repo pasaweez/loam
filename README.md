@@ -2,6 +2,12 @@
 
 An LLM wiki for Claude Code. Your sessions compile notes into a linked markdown knowledge base.
 
+<p align="center">
+  <img src="docs/showcase/wiki.gif" width="800" alt="In the project shop-app, the user decides to keep the login token in a cookie, asks for small pull requests, and runs /loam:wrap-up. Three pages appear in the wiki. A week later, in another project, the user asks where the login token is kept, and Claude answers from the wiki page.">
+</p>
+
+This is an animated diagram, not a recording.
+
 You work. At the end of a session, you run `/loam:wrap-up`, and Claude files what you decided and learned into a wiki of short, linked pages, each with its sources. Later, any session in any project can ask the wiki what you already know. The wiki is plain markdown in a git repo that you own.
 
 | Part | What it does |
