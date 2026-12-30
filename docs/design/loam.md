@@ -149,6 +149,26 @@ When the user corrects Claude, does a later session make the same mistake? Six m
 - The 2 misses were one session that did not follow the rule on short replies. The rule was in its index.
 - Limits: the test script is not in this repo, made-up cases, short sessions, and the second task came right after the first.
 
+## Gather notes from auto memory, 2026-12-30
+
+Auto memory keeps corrections well, but each note stays in one project. Is there enough in it for other projects? In 292 notes of one user, a model found 182 that hold for other projects. The wiki had 102 of them, had a part of 46, and missed 34. That was 9 days after 123 notes were copied by hand, so one copy is not enough.
+
+`/loam:gather` ran on copies of that wiki. New Opus sessions then compared every added line with its note.
+
+| | First version, 532 notes | With a check step, 45 notes |
+|---|---|---|
+| Added facts and rules | 291 | 99 |
+| Wrong text or wrong source | 17 | 0 |
+| A rule of one project, written for all | 7 | 2 |
+| Already in the wiki | 10 | 1 |
+| Against a newer page, or old | 4 | 1 |
+| Price and time | 12.47 USD, 21 minutes | 2.94 USD, 8 minutes |
+
+- So the skill now starts a new agent that compares each added line with its note, and keeps the condition of a fact (the app, the version).
+- `scripts/memories.py` remembers the hash of each note, so the next run reads only new and changed ones. The first run on many projects is expensive.
+- It never changes a memory file. The note's own project still needs it.
+- Limits: one user, one run of each version, different notes in the two columns. It finds only the default memory folders, not a folder set with `autoMemoryDirectory`.
+
 ## Keep or cut
 
 A part stays only when a test shows that it does something Claude Code does not do as well alone, at a token cost that a small plan can carry.
@@ -168,6 +188,7 @@ A part stays only when a test shows that it does something Claude Code does not 
 | The wiki, against Claude Code's own auto memory | 2026-12-30, Sonnet 5.6 | Keep, for facts that other projects need: see [Against auto memory](#against-auto-memory-2026-12-30) |
 | `/loam:wrap-up` | 2026-12-30 | Found nothing new in 4 of 4 short sessions that had saved while they worked. Test it on long ones before you cut it |
 | Rules shown at session start | 2026-12-30, Sonnet 5.6 | Keep: 25 of 27 corrections kept, against 18 |
+| `/loam:gather` | 2026-12-30, Opus 5.6 | Keep: 80 of 182 useful notes were not, or not fully, in the wiki |
 | `/loam:improve` | 2026-12-29 | Works in 3 cases. Not tested against plain Claude Code |
 | `/loam:watch-later` | Not tested against plain Claude Code | |
 
