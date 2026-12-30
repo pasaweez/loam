@@ -51,7 +51,7 @@ The titles and descriptions of your pages in `wiki/me/` are shown to Claude in e
 
 ## Status
 
-Version 0.5.0, early. What it does not do yet, and how it was tested, is in [docs/design/loam.md](docs/design/loam.md).
+Version 0.6.0, early. What it does not do yet, and how it was tested, is in [docs/design/loam.md](docs/design/loam.md).
 
 ## Credits
 
