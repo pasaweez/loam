@@ -9,6 +9,7 @@ You work. At the end of a session, you run `/loam:wrap-up`, and Claude files wha
 | `/loam:setup` | Creates the wiki folder, its rules file, and the first index and log. It never overwrites a file. |
 | `/loam:wrap-up` | Reads the whole transcript of this session, also what a compaction removed, and saves its decisions, lessons, terms, sources, and project facts. |
 | Your working rules | Each new session starts with the list of pages in `wiki/me/`. It needs `python3`. With the line that `/loam:setup` offers for your `CLAUDE.md`, Claude also saves your corrections there, or in its own memory when they are about one project. If you set up loam before, run `/loam:setup` again to get the new line. |
+| `/loam:gather` | Reads the notes that Claude Code's own memory wrote in every project, and saves to the wiki what holds for the others. It reads only new notes, and never changes them. It needs `python3`. |
 | `/loam:watch-later <url>` | Adds a link to a queue in the wiki, or as a note in a folder you pick, with a short preview of what you may get from it. |
 | `/loam:improve` | When the wiki missed a page or saved to the wrong place: changes your rules and tests the change. If that does not help, it drafts an issue for the loam developers. |
 | `loam:librarian` | The agent that finds and files pages. Ask it from any project. It needs `python3` for its fast search, and works without it. |
@@ -45,6 +46,8 @@ loam never pushes your wiki. The skills and the agent are told to refuse secrets
 `/loam:improve` can post an issue on this public repo. It shows you the full text first and posts only after you say yes. Check the text for private facts.
 
 The titles and descriptions of your pages in `wiki/me/` are shown to Claude in every session, in every project, and Claude Code keeps them in its transcripts. Keep private facts out of them.
+
+`/loam:gather` reads the memory notes of all your projects. It leaves out secrets, personal data, and what is about one project or client, but a model makes that choice. Look at the changed pages before you share the wiki.
 
 ## Status
 
